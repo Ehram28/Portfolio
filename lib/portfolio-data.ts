@@ -76,7 +76,7 @@ export const portfolioData: PortfolioData = {
   role: "Digital Forensics Enthusiast | Security-Focused Software Engineer",
   location: "Mirpur AJK, Pakistan",
   bio: "I am a Software Engineering student focused on digital forensics and secure application development. I build web systems with strong attention to evidence integrity, auditability, and security controls. With practical experience in JavaScript, React, Node.js, Python, Linux, and penetration testing labs, I approach every project with an investigator mindset: identify risk, preserve signals, analyze artifacts, and deliver reliable technical outcomes.",
-  email: "nawzirahmed4@gmail.com",
+  email: "ehram0506@gmail.com",
   phone: "+92 370 1176322",
   whatsapp: "+92 370 1176322",
   profilePhoto: "/ra/profile_Pic.png",
@@ -84,11 +84,10 @@ export const portfolioData: PortfolioData = {
   socials: [
     {
       label: "LinkedIn",
-      href: "https://www.linkedin.com/in/rizwan-ahmed-a42b9a295?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app"
-    },
+     href: "https://www.linkedin.com/in/ehram28" },
     {
       label: "GitHub",
-      href: "https://github.com/engr-riz348"
+      href: "https://github.com/Ehram28"
     }
   ],
   stats: [
