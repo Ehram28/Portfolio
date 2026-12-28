@@ -1,22 +1,17 @@
 import { headers } from "next/headers";
 import { NextResponse } from "next/server";
-import nodemailer from "nodemailer";
 import { checkRateLimit } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
-
-type ContactPayload = {
-  name?: string;
-  email?: string;
-  subject?: string;
-  message?: string;
-  company?: string;
-};
 
 const MAX_NAME_LENGTH = 80;
 const MAX_EMAIL_LENGTH = 160;
 const MAX_SUBJECT_LENGTH = 140;
 const MAX_MESSAGE_LENGTH = 2500;
+
+function asString(value: unknown): string {
+  return typeof value === "string" ? value.trim() : "";
+}
 
 async function getClientIpAsync() {
   const headerStore = await headers();
@@ -27,34 +22,27 @@ async function getClientIpAsync() {
 
 export async function POST(request: Request) {
   try {
-    const payload = (await request.json()) as ContactPayload;
-    const name = payload.name?.trim() ?? "";
-    const email = payload.email?.trim() ?? "";
-    const subject = payload.subject?.trim() || "Portfolio Contact";
-    const message = payload.message?.trim() ?? "";
-    const company = payload.company?.trim() ?? "";
+    const payload = (await request.json().catch(() => null)) as Record<
+      string,
+      unknown
+    > | null;
 
+    if (!payload) {
+      return NextResponse.json({ error: "Invalid request." }, { status: 400 });
+    }
+
+    const name = asString(payload.name);
+    const email = asString(payload.email);
+    const subject = asString(payload.subject) || "Portfolio Contact";
+    const message = asString(payload.message);
+    const company = asString(payload.company);
+
+    // Honeypot: bots fill the hidden "company" field; pretend success.
     if (company.length > 0) {
-      return NextResponse.json({
-        message: "Message sent successfully."
-      });
+      return NextResponse.json({ message: "Message sent successfully." });
     }
 
-    const ip = await getClientIpAsync();
-    const rateLimit = checkRateLimit(ip);
-
-    if (!rateLimit.allowed) {
-      return NextResponse.json(
-        { error: "Too many requests. Please try again later." },
-        {
-          status: 429,
-          headers: {
-            "Retry-After": String(rateLimit.retryAfter)
-          }
-        }
-      );
-    }
-
+    // Validate before rate limiting so bad requests don't burn quota.
     if (!name || !email || !message) {
       return NextResponse.json(
         { error: "Name, email, and message are required." },
@@ -76,13 +64,29 @@ export async function POST(request: Request) {
 
     const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
     if (!validEmail) {
-      return NextResponse.json({ error: "Please provide a valid email." }, { status: 400 });
+      return NextResponse.json(
+        { error: "Please provide a valid email." },
+        { status: 400 }
+      );
     }
 
-    const gmailUser = process.env.GMAIL_USER;
-    const gmailPass = process.env.GMAIL_PASS;
+    const ip = await getClientIpAsync();
+    const rateLimit = checkRateLimit(ip);
 
-    if (!gmailUser || !gmailPass) {
+    if (!rateLimit.allowed) {
+      return NextResponse.json(
+        { error: "Too many requests. Please try again later." },
+        {
+          status: 429,
+          headers: { "Retry-After": String(rateLimit.retryAfter) }
+        }
+      );
+    }
+
+    const resendApiKey = process.env.RESEND_API_KEY;
+    const toEmail = process.env.CONTACT_TO_EMAIL ?? "ehram0506@gmail.com";
+
+    if (!resendApiKey) {
       return NextResponse.json(
         {
           error:
@@ -92,25 +96,31 @@ export async function POST(request: Request) {
       );
     }
 
-    const transporter = nodemailer.createTransport({
-      service: "gmail",
-      auth: {
-        user: gmailUser,
-        pass: gmailPass
-      }
+    // Resend free tier without a verified domain sends from
+    // onboarding@resend.dev and can deliver to the account owner's email.
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${resendApiKey}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        from: "Portfolio Contact <onboarding@resend.dev>",
+        to: [toEmail],
+        reply_to: email,
+        subject: `[Portfolio] ${subject}`,
+        text: `Name: ${name}\nEmail: ${email}\n\n${message}`
+      })
     });
 
-    await transporter.sendMail({
-      from: `"Portfolio Contact" <${gmailUser}>`,
-      to: gmailUser,
-      replyTo: email,
-      subject: `[Portfolio] ${subject}`,
-      text: `Name: ${name}\nEmail: ${email}\n\n${message}`
-    });
+    if (!response.ok) {
+      return NextResponse.json(
+        { error: "Failed to send message. Please try again." },
+        { status: 500 }
+      );
+    }
 
-    return NextResponse.json({
-      message: "Message sent successfully."
-    });
+    return NextResponse.json({ message: "Message sent successfully." });
   } catch {
     return NextResponse.json(
       { error: "Failed to send message. Please try again." },
