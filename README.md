@@ -1,241 +1,107 @@
+<div align="center">
 
+# 🛡️ Rizwan Ahmed — DFIR Portfolio
 
-# 🔐 Digital Forensics & Software Engineering Portfolio
+**Digital Forensics · Incident Response · Secure Engineering**
 
-> An interactive personal portfolio showcasing my work, skills, projects, training, and professional development in Digital Forensics, Cybersecurity, and Software Engineering.
+[![Live Site](https://img.shields.io/badge/Live-portfolio--rho--blue--12.vercel.app-0ea5b7?style=for-the-badge&logo=vercel&logoColor=white)](https://portfolio-rho-blue-12.vercel.app/)
+[![GitHub](https://img.shields.io/badge/GitHub-Ehram28-0f1a12?style=for-the-badge&logo=github&logoColor=39d353)](https://github.com/Ehram28)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0a66c2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/rizwan-ahmed-a42b9a295)
+[![Linktree](https://img.shields.io/badge/Linktree-Links-39d353?style=for-the-badge&logo=linktree&logoColor=white)](https://linktr.ee/RizwanAhmedMughal)
 
----
+`evidence > assumptions`
 
-## 🌐 Live Website
-
-🚀 **Live Demo:** Coming Soon
-
----
-
-## 📌 About
-
-This project is my personal professional portfolio, built to showcase my technical journey as a Software Engineering student with a growing focus on **Digital Forensics, Cybersecurity, and Secure Software Development**.
-
-The website combines a modern responsive interface with interactive 3D visualizations and smooth animations to create an engaging yet professional experience.
+</div>
 
 ---
+
+## 📌 Overview
+
+Personal portfolio of **Rizwan Ahmed** — BS Software Engineering student at Mirpur University of Science and Technology (MUST), focused on digital forensics, incident response and security-aware engineering. Built with Next.js and deployed on Vercel.
+
+Sections: Hero · About · Current Updates · Skills · Projects / Forensic Case Studies · Training & Practice · Contact · CV page
 
 ## ✨ Features
 
-- 🧑‍💻 Professional Hero Section
-- 👤 About Me
-- 🎓 Academic Timeline
-- 🛡️ Digital Forensics Skills
-- 🔐 Cybersecurity Skills
-- 💼 Training & Experience
-- 🚀 Projects Showcase
-- 📄 CV Viewing & Download
-- 📱 Fully Responsive Design
-- 🎨 Modern Glassmorphism UI
-- 🧊 Interactive 3D Elements
-- ⚡ Smooth Animations
-- 🔗 Professional & Social Links
+- Dark DFIR theme with light-mode toggle (Zustand theme store)
+- Interactive 3D visuals (Three.js / React Three Fiber) and Framer Motion animations
+- Project case-study carousel with evidence-style cards
+- Working contact form with server-side validation, honeypot spam trap and IP rate limiting
+- CV page (`/cv`) with embedded PDF viewer and one-click download
+- Fully responsive, mobile navigation included
 
----
+## 🧰 Tech Stack
 
-## 🛠️ Tech Stack
+| Area | Tools |
+|---|---|
+| Framework | Next.js 16 · React 19 · TypeScript |
+| Styling | Tailwind CSS · Framer Motion · Lucide icons |
+| 3D | Three.js · @react-three/fiber · @react-three/drei |
+| State | Zustand |
+| Email | Nodemailer (Gmail SMTP) |
+| Hosting | Vercel |
 
-| Technology | Purpose |
-|------------|---------|
-| **Next.js** | Web application framework |
-| **React** | UI development |
-| **TypeScript** | Type-safe development |
-| **Tailwind CSS** | Styling & responsive design |
-| **Framer Motion** | Animations |
-| **Three.js** | 3D graphics |
-| **React Three Fiber** | React-based 3D rendering |
-| **Drei** | Three.js helpers |
-| **Node.js** | Runtime environment |
+## 🔌 API Routes
 
----
-
-## 🔎 Areas of Interest
-
-My main technical areas include:
-
-- Digital Forensics
-- DFIR
-- Cybersecurity
-- Security Analysis
-- Digital Evidence Analysis
-- Incident Response
-- Network Security
-- Software Engineering
-- Python
-- C#
-- SQL
-- Web Development
-
----
-
-## 📂 Project Structure
-
-```text
-portfolio/
-│
-├── app/
-│   ├── api/
-│   ├── cv/
-│   └── ...
-│
-├── components/
-│   ├── sections/
-│   └── three/
-│
-├── lib/
-│   └── portfolio-data.ts
-│
-├── public/
-│   ├── images/
-│   └── documents/
-│
-├── package.json
-├── tsconfig.json
-├── tailwind.config.ts
-└── README.md
-````
-
----
+| Route | Method | Purpose |
+|---|---|---|
+| `/api/contact` | `POST` | Contact form handler — validates name/email/message (subject optional), honeypot `company` field, in-memory IP rate limiting, sends mail via Nodemailer/Gmail, returns JSON success/error |
+| `/api/download-resume` | `GET` | Serves `public/resume/rizwan-ahmed-cv.pdf` as a file download (404 JSON if the file is missing) |
 
 ## 🚀 Getting Started
 
-### 1. Clone the Repository
-
 ```bash
-git clone https://github.com/YOUR_USERNAME/YOUR_REPOSITORY.git
-```
-
-### 2. Navigate to the Project
-
-```bash
-cd YOUR_REPOSITORY
-```
-
-### 3. Install Dependencies
-
-```bash
+# install
 npm install
-```
 
-### 4. Start Development Server
+# development
+npm run dev        # http://localhost:3000
 
-```bash
-npm run dev
-```
-
-Open the application in your browser:
-
-```text
-http://localhost:3000
-```
-
----
-
-## 🏗️ Production Build
-
-Create a production build:
-
-```bash
+# production
 npm run build
+npm run start
+
+# checks
+npm run typecheck  # tsc --noEmit
 ```
 
-Start the production server:
+### Environment Variables
+
+Copy `.env.example` to `.env.local` and fill in the Gmail credentials used by the contact form:
 
 ```bash
-npm start
+cp .env.example .env.local
 ```
 
----
+The contact API needs a Gmail account with an **App Password** (Google Account → Security → App passwords). Never commit `.env.local`.
 
-## 📱 Responsive Design
+### CV Setup
 
-The portfolio is designed to work across:
+Replace the placeholder at `public/resume/rizwan-ahmed-cv.pdf` with the final CV PDF — both the `/cv` page and `/api/download-resume` serve that file.
 
-* 💻 Desktop
-* 🖥️ Laptop
-* 📱 Mobile
-* 📟 Tablet
+## 🗂️ Project Structure
 
----
-
-## 🎯 Project Goals
-
-This portfolio was developed to:
-
-* Showcase my technical skills
-* Present academic achievements
-* Highlight software engineering projects
-* Document training and experience
-* Demonstrate interest in digital forensics
-* Provide an internship/job-ready professional profile
-* Practice modern frontend and 3D web development
-
----
-
-## 🔐 Security & Forensics Focus
-
-The portfolio reflects my interest in security-focused technical work, particularly:
-
-```text
-Digital Evidence
-       ↓
-Evidence Analysis
-       ↓
-Investigation
-       ↓
-Timeline Reconstruction
-       ↓
-Technical Documentation
-       ↓
-Forensic Reporting
+```
+app/            Pages, layout, global styles, /cv page, API routes
+components/     layout/ · sections/ · three/ · ui/ · providers/
+lib/            content.ts (site content) · rate-limit.ts · utils.ts
+store/          theme-store.ts (Zustand)
+public/         projects/ · ra/ (profile images) · resume/ (CV PDF)
 ```
 
----
+Site content (projects, skills, training, social links) is centralised in `lib/content.ts` — edit there first.
 
-## 📸 Screenshots
+## 📡 Contact
 
-Screenshots will be added here.
-
----
-
-## 👨‍💻 Author
-
-### Rizwan Ahmed
-
-**Software Engineering Student**
-
-Focused on:
-
-> Digital Forensics • Cybersecurity • Software Engineering
+- **Email:** nawzirahmed4@gmail.com
+- **GitHub:** [Ehram28](https://github.com/Ehram28)
+- **LinkedIn:** [rizwan-ahmed-a42b9a295](https://www.linkedin.com/in/rizwan-ahmed-a42b9a295)
+- **Location:** Mirpur, AJK, Pakistan
 
 ---
 
-## 📬 Contact
+<div align="center">
 
-For internships, job opportunities, collaborations, or technical discussions, please use the contact information available on the portfolio website.
+*Chain of custody maintained. 🐠*
 
----
-
-## 📄 License
-
-This project is developed as a personal portfolio and educational project.
-
-© Rizwan Ahmed
-
-````
-
-### GitHub repo ke liye ek aur important cheez
-
-README ke top par **Live Demo** ko baad mein actual Vercel link se replace kar dena:
-
-```md
-## 🌐 Live Website
-
-🔗 https://your-portfolio.vercel.app
-
-
+</div>
