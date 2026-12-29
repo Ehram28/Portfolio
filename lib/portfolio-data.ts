@@ -84,7 +84,7 @@ export const portfolioData: PortfolioData = {
   socials: [
     {
       label: "LinkedIn",
-     href: "https://www.linkedin.com/in/ehram28" },
+     href: "https://www.linkedin.com/in/ehram0605" },
     {
       label: "GitHub",
       href: "https://github.com/Ehram28"
@@ -130,10 +130,10 @@ export const portfolioData: PortfolioData = {
   updates: [
     {
       title: "Endpoint Artifact Intelligence Dashboard",
-      status: "Expanded May 2026",
+      status: "Live demo — Dec 2026",
       description:
-        "Full-stack forensic dashboard project for endpoint event review, analyst login, evidence filtering, and severity-based triage.",
-      points: ["JWT authentication", "Role-based access", "Live artifact refresh"]
+        "DFIR investigation tool that parses 12 Windows forensic artifacts into one timeline with explainable, MITRE ATT&CK-mapped flags. Includes case management, IOC matching, analyst notes, role-based login, and PDF reporting, with a read-only live demo and a built-in sample intrusion case.",
+      points: ["12 artifact parsers", "MITRE ATT&CK-mapped flags", "IOC matching", "Role-based login", "109 automated tests"]
     },
     {
       title: "Portfolio Contact Workflow",
@@ -191,9 +191,11 @@ export const portfolioData: PortfolioData = {
     {
       title: "Endpoint Artifact Intelligence Dashboard",
       description:
-        "A forensic web dashboard that centralizes endpoint artifacts including process history, login activity, and suspicious file events. Designed to speed up first-level triage with searchable evidence views and clear severity tagging.",
-      tech: ["Next.js", "TypeScript", "Node.js", "MongoDB", "RBAC"],
-      image: "/projects/project-1.svg"
+        "A DFIR investigation tool that parses 12 Windows forensic artifacts (Prefetch, LNK, Jump Lists, Event Logs, browser history, Registry, ShimCache, Amcache, ShellBags, $MFT, Recycle Bin, Windows Timeline) into one timeline, flags suspicious activity with explainable rules mapped to MITRE ATT&CK, and supports case management, IOC matching, analyst notes, role-based login, and PDF investigation reports. Built-in sample case: a fictional after-hours intrusion reconstructed from 40 artifacts. Backed by 109 automated backend tests.",
+      tech: ["Python", "FastAPI", "SQLite", "Next.js", "TypeScript", "Tailwind CSS"],
+      image: "/projects/project-1.svg",
+      demoUrl: "https://endpoint-artifact-intelligence-dash.vercel.app",
+      repoUrl: "https://github.com/Ehram28/Endpoint-Artifact-Intelligence-Dashboard-Public"
     },
     {
       title: "Incident Timeline Reconstruction Tool",
