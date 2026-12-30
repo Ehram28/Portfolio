@@ -20,7 +20,7 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-white/10 bg-surface-950/75 backdrop-blur-xl">
-      <div className="mx-auto flex h-[74px] w-full max-w-6xl items-center px-4">
+      <div className="mx-auto flex h-[74px] w-full max-w-6xl items-center gap-4 px-4 2xl:max-w-[1440px]">
         <Link
           href="/#home"
           className="group inline-flex shrink-0 items-center gap-3"
@@ -39,7 +39,7 @@ export function Navbar() {
             <Link
               key={link.href}
               href={link.href}
-              className="rounded-full px-3 py-1.5 text-xs uppercase tracking-[0.15em] text-zinc-300 transition hover:bg-white/5 hover:text-accent-300"
+              className="whitespace-nowrap rounded-full px-2.5 py-1.5 text-xs uppercase tracking-[0.15em] text-zinc-300 transition hover:bg-white/5 hover:text-accent-300"
             >
               {link.label}
             </Link>
