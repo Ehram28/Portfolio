@@ -24,6 +24,21 @@ export function TrainingSection() {
         </p>
       </div>
 
+      {/* Temporary note while detailed entries are hidden */}
+      {portfolioData.training.length === 0 ? (
+        <div className="glass-panel interactive-lift p-6 md:p-7">
+          <p className="mono text-[11px] uppercase tracking-[0.16em] text-sun-400">
+            Update in progress
+          </p>
+          <p className="mt-3 max-w-3xl text-sm leading-relaxed text-zinc-300">
+            Detailed training and internship history is being updated and will
+            be published here soon. In the meantime, the certifications above
+            and the projects section show the current focus areas: digital
+            forensics, cybersecurity, and software engineering.
+          </p>
+        </div>
+      ) : null}
+
       {/* Timeline */}
       <div className="relative">
         {/* Vertical line */}
