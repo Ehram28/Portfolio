@@ -61,7 +61,7 @@ export default function RootLayout({
             aria-hidden="true"
             className="pointer-events-none fixed inset-0 z-[60] flex items-center justify-center overflow-hidden select-none"
           >
-            <span className="-rotate-[24deg] text-[13vw] font-black tracking-[0.08em] whitespace-nowrap text-amber-400/[0.07]">
+            <span className="-rotate-[24deg] text-[13vw] font-black tracking-[0.08em] whitespace-nowrap text-amber-400/[0.16]">
               IN PROGRESS
             </span>
           </div>
