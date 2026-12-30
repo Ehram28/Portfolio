@@ -11,7 +11,7 @@ function hasCredential(href: string | undefined): href is string {
 export function CertificationsSection() {
   return (
     <section id="certifications" className="section-divider section-shell">
-      <p className="section-kicker">Training & Practice</p>
+      <p className="section-kicker">Certifications</p>
       <motion.div
         initial={{ opacity: 0, y: 18 }}
         whileInView={{ opacity: 1, y: 0 }}
@@ -19,7 +19,7 @@ export function CertificationsSection() {
         transition={{ duration: 0.5 }}
         className="glass-panel interactive-lift p-6 md:p-8"
       >
-        <h2 className="section-title">Professional Development Timeline</h2>
+        <h2 className="section-title">Certifications & Professional Development</h2>
         <p className="mt-3 text-zinc-300">
           Current learning is focused on digital forensics fundamentals, Linux evidence handling,
           secure web application work, and documenting practical lab outcomes clearly.
