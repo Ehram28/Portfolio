@@ -193,9 +193,9 @@ export const portfolioData: PortfolioData = {
       description:
         "A DFIR investigation tool that parses 12 Windows forensic artifacts (Prefetch, LNK, Jump Lists, Event Logs, browser history, Registry, ShimCache, Amcache, ShellBags, $MFT, Recycle Bin, Windows Timeline) into one timeline, flags suspicious activity with explainable rules mapped to MITRE ATT&CK, and supports case management, IOC matching, analyst notes, role-based login, and PDF investigation reports. Built-in sample case: a fictional after-hours intrusion reconstructed from 40 artifacts. Backed by 109 automated backend tests.",
       tech: ["Python", "FastAPI", "SQLite", "Next.js", "TypeScript", "Tailwind CSS"],
-      image: "https://raw.githubusercontent.com/Ehram28/Endpoint-Artifact-Intelligence-Dashboard-Public/main/docs/screenshots/overview.png",
+      image: "https://raw.githubusercontent.com/Ehram28/Endpoint-Artifact-Intelligence-Dashboard/main/docs/screenshots/overview.png",
       demoUrl: "https://endpoint-artifact-intelligence-dash.vercel.app",
-      repoUrl: "https://github.com/Ehram28/Endpoint-Artifact-Intelligence-Dashboard-Public"
+      repoUrl: "https://github.com/Ehram28/Endpoint-Artifact-Intelligence-Dashboard"
     },
     {
       title: "Incident Timeline Reconstruction Tool",

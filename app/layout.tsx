@@ -57,6 +57,14 @@ export default function RootLayout({
         className={`${headingFont.variable} ${bodyFont.variable} ${monoFont.variable} bg-surface-950 text-zinc-100 antialiased`}
       >
         <ThemeProvider>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none fixed inset-0 z-[60] flex items-center justify-center overflow-hidden select-none"
+          >
+            <span className="-rotate-[24deg] text-[13vw] font-black tracking-[0.08em] whitespace-nowrap text-amber-400/[0.07]">
+              IN PROGRESS
+            </span>
+          </div>
           <ScrollProgress />
           <MouseGlow />
           <Navbar />

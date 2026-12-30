@@ -5,8 +5,9 @@
 **Digital Forensics · Incident Response · Secure Engineering**
 
 [![Live Site](https://img.shields.io/badge/Live-portfolio--rho--blue--12.vercel.app-0ea5b7?style=for-the-badge&logo=vercel&logoColor=white)](https://portfolio-rho-blue-12.vercel.app/)
+[![Status](https://img.shields.io/badge/Status-In_Progress-f59e0b?style=for-the-badge)](#overview)
 [![GitHub](https://img.shields.io/badge/GitHub-Ehram28-0f1a12?style=for-the-badge&logo=github&logoColor=39d353)](https://github.com/Ehram28)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0a66c2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/rizwan-ahmed-a42b9a295)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0a66c2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/ehram0605)
 [![Linktree](https://img.shields.io/badge/Linktree-Links-39d353?style=for-the-badge&logo=linktree&logoColor=white)](https://linktr.ee/RizwanAhmedMughal)
 
 `evidence > assumptions`
@@ -20,6 +21,9 @@
 Personal portfolio of **Rizwan Ahmed** — BS Software Engineering student at Mirpur University of Science and Technology (MUST), focused on digital forensics, incident response and security-aware engineering. Built with Next.js and deployed on Vercel.
 
 Sections: Hero · About · Current Updates · Skills · Projects / Forensic Case Studies · Training & Practice · Contact · CV page
+
+> 🚧 **Status: In progress** — the portfolio and its featured projects are
+> actively being built and refined.
 
 ## ✨ Features
 
@@ -93,9 +97,9 @@ Site content (projects, skills, training, social links) is centralised in `lib/c
 
 ## 📡 Contact
 
-- **Email:** nawzirahmed4@gmail.com
+- **Email:** ehram0506@gmail.com
 - **GitHub:** [Ehram28](https://github.com/Ehram28)
-- **LinkedIn:** [rizwan-ahmed-a42b9a295](https://www.linkedin.com/in/rizwan-ahmed-a42b9a295)
+- **LinkedIn:** [ehram0605](https://www.linkedin.com/in/ehram0605)
 - **Location:** Mirpur, AJK, Pakistan
 
 ---
