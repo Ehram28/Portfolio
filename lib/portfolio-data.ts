@@ -18,6 +18,10 @@ export type CertificationItem = {
   title: string;
   issuer: string;
   date: string;
+  details?: string;
+  skills?: string[];
+  certificateUrl?: string;
+  verificationUrl?: string;
   credentialUrl?: string;
 };
 export type TrainingItem = {
@@ -256,17 +260,32 @@ export const portfolioData: PortfolioData = {
     {
       title: "Digital Forensics Fundamentals",
       issuer: "Coursework and self-directed lab practice",
-      date: "2026"
+      date: "2026",
+      details:
+        "Core digital forensics concepts covered through coursework and self-directed labs: evidence handling, chain of custody, artifact analysis, and documenting findings in a repeatable way.",
+      skills: ["Evidence Handling", "Chain of Custody", "Artifact Analysis"]
+      // certificateUrl: "/certificates/digital-forensics-fundamentals.pdf",
+      // verificationUrl: "https://example.com/verify/credential-id"
     },
     {
       title: "Linux Security and Evidence Triage",
       issuer: "Kali Linux and forensic lab exercises",
-      date: "2026"
+      date: "2026",
+      details:
+        "Hands-on Linux lab work focused on live evidence triage: collecting volatile artifacts, reviewing system logs, and preserving output in a chain-of-custody style format.",
+      skills: ["Kali Linux", "Live Triage", "Log Analysis"]
+      // certificateUrl: "/certificates/linux-security-evidence-triage.pdf",
+      // verificationUrl: "https://example.com/verify/credential-id"
     },
     {
       title: "Secure Web Application Development",
       issuer: "Project-based practice with React, Node.js, and validation controls",
-      date: "2025 - 2026"
+      date: "2025 - 2026",
+      details:
+        "Project-based practice building web applications with React and Node.js, with attention to input validation, authentication, and secure handling of user data.",
+      skills: ["React", "Node.js", "Input Validation", "Authentication"]
+      // certificateUrl: "/certificates/secure-web-application-development.pdf",
+      // verificationUrl: "https://example.com/verify/credential-id"
     }
   ],
   
