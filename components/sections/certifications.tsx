@@ -3,13 +3,15 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { portfolioData, type CertificationItem } from "@/lib/portfolio-data";
+import type { CertificationItem } from "@/lib/portfolio-data";
+import { useLiveContent } from "@/lib/use-live-content";
 
 function hasLink(href: string | undefined): href is string {
   return Boolean(href && href !== "#");
 }
 
 export function CertificationsSection() {
+  const { certifications } = useLiveContent();
   const [selected, setSelected] = useState<CertificationItem | null>(null);
 
   useEffect(() => {
@@ -43,7 +45,7 @@ export function CertificationsSection() {
         </p>
 
         <div className="mt-6 grid gap-4 md:grid-cols-2">
-          {portfolioData.certifications.map((cert) => (
+          {certifications.map((cert) => (
             <motion.article
               key={`${cert.title}-${cert.date}`}
               whileHover={{ y: -5, scale: 1.01 }}
