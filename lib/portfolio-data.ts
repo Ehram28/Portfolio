@@ -213,6 +213,7 @@ export const portfolioData: PortfolioData = {
     }
   ],
  training: [
+   /*
   {
     title: "Digital Forensics Intern",
     organization: "Cyber Security & Forensics Lab",
@@ -249,6 +250,7 @@ export const portfolioData: PortfolioData = {
       "Supported security analysis activities including event investigation, network monitoring, threat identification, and technical reporting.",
     skills: ["Security Analysis", "Threat Hunting", "Network Security"],
   },
+  */
 ],
   certifications: [
     {
