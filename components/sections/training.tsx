@@ -1,9 +1,11 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { portfolioData } from "@/lib/portfolio-data";
+import { useLiveContent } from "@/lib/use-live-content";
 
 export function TrainingSection() {
+  const { training } = useLiveContent();
+
   return (
     <section
       id="training"
@@ -25,7 +27,7 @@ export function TrainingSection() {
       </div>
 
       {/* Temporary note while detailed entries are hidden */}
-      {portfolioData.training.length === 0 ? (
+      {training.length === 0 ? (
         <div className="glass-panel interactive-lift p-6 md:p-7">
           <p className="mono text-[11px] uppercase tracking-[0.16em] text-sun-400">
             Update in progress
@@ -45,7 +47,7 @@ export function TrainingSection() {
         <div className="absolute left-[9px] top-2 bottom-2 hidden w-px bg-accent-400/20 md:block" />
 
         <div className="space-y-6">
-          {portfolioData.training.map((item, index) => (
+          {training.map((item, index) => (
             <motion.div
               key={`${item.title}-${index}`}
               initial={{ opacity: 0, y: 25 }}
