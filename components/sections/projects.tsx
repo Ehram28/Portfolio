@@ -6,17 +6,19 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { CanvasWrapper } from "@/components/three/canvas-wrapper";
 import { ProjectsScene } from "@/components/three/projects-scene";
-import { portfolioData } from "@/lib/portfolio-data";
+import { useLiveContent } from "@/lib/use-live-content";
 
 function hasLink(href: string | undefined): href is string {
   return Boolean(href && href !== "#");
 }
 
 export function ProjectsSection() {
+  const portfolioData = useLiveContent();
   const [activeIndex, setActiveIndex] = useState(0);
   const [pauseAuto, setPauseAuto] = useState(false);
-  const activeProject = portfolioData.projects[activeIndex];
   const totalProjects = portfolioData.projects.length;
+  const activeProject =
+    portfolioData.projects[Math.min(activeIndex, Math.max(totalProjects - 1, 0))];
 
   useEffect(() => {
     if (pauseAuto || totalProjects < 2) return;
