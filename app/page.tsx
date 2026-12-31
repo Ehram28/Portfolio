@@ -28,6 +28,11 @@ const ProjectsSection = dynamic(
   { ssr: false }
 );
 
+const BlogSection = dynamic(
+  () => import("@/components/sections/blog").then((m) => m.BlogSection),
+  { ssr: false }
+);
+
 const CertificationsSection = dynamic(
   () => import("@/components/sections/certifications").then((m) => m.CertificationsSection),
   { ssr: false }
@@ -50,6 +55,7 @@ export default function HomePage() {
       <UpdatesSection />
       <SkillsSection />
       <ProjectsSection />
+      <BlogSection />
       <CertificationsSection />
       <TrainingSection />
       <ContactSection />
