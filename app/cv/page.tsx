@@ -1,8 +1,13 @@
-import Link from "next/link";
+"use client";
 
-const resumePath = "/resume/rizwan-ahmed-cv.pdf";
+import Link from "next/link";
+import { useLiveContent } from "@/lib/use-live-content";
+
+const staticResumePath = "/resume/rizwan-ahmed-cv.pdf";
 
 export default function CvPage() {
+  const { cvUrl } = useLiveContent();
+  const resumePath = cvUrl || staticResumePath;
   return (
     <section className="section-divider relative overflow-hidden py-8">
       <div className="pointer-events-none absolute inset-0 grid-overlay opacity-30" />
