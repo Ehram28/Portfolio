@@ -340,6 +340,14 @@ export async function PUT(request: NextRequest) {
     return badRequest("IN PROGRESS watermark setting must be on or off.");
   }
 
+  // Older payloads predate CV management; empty means the bundled
+  // static CV is used.
+  const cvUrl =
+    body.cvUrl === undefined ? portfolioData.cvUrl : body.cvUrl;
+  if (typeof cvUrl !== "string") {
+    return badRequest("CV URL must be text (leave empty for the built-in CV).");
+  }
+
   const content: PortfolioData = {
     ...(profile as Pick<PortfolioData, (typeof PROFILE_FIELDS)[number]>),
     socials,
@@ -355,6 +363,7 @@ export async function PUT(request: NextRequest) {
     // Code-only flag; never editable from the panel.
     hasMacbookModel: portfolioData.hasMacbookModel,
     showInProgressWatermark,
+    cvUrl,
   };
 
   try {
