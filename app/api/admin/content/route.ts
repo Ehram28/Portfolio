@@ -330,6 +330,16 @@ export async function PUT(request: NextRequest) {
   const certifications = parseCertifications(body.certifications);
   if (typeof certifications === "string") return badRequest(certifications);
 
+  // Older payloads predate the watermark toggle; fall back to the
+  // static default rather than rejecting the save.
+  const showInProgressWatermark =
+    body.showInProgressWatermark === undefined
+      ? portfolioData.showInProgressWatermark
+      : body.showInProgressWatermark;
+  if (typeof showInProgressWatermark !== "boolean") {
+    return badRequest("IN PROGRESS watermark setting must be on or off.");
+  }
+
   const content: PortfolioData = {
     ...(profile as Pick<PortfolioData, (typeof PROFILE_FIELDS)[number]>),
     socials,
@@ -344,6 +354,7 @@ export async function PUT(request: NextRequest) {
     certifications,
     // Code-only flag; never editable from the panel.
     hasMacbookModel: portfolioData.hasMacbookModel,
+    showInProgressWatermark,
   };
 
   try {
