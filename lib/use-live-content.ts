@@ -16,6 +16,7 @@ const STRING_KEYS = [
   "phone",
   "whatsapp",
   "profilePhoto",
+  "cvUrl",
 ] as const;
 
 const ARRAY_KEYS = [
