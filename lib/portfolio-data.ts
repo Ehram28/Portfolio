@@ -81,6 +81,7 @@ export type PortfolioData = {
   training:TrainingItem[];
   certifications: CertificationItem[];
   hasMacbookModel: boolean;
+  showInProgressWatermark: boolean;
 };
 
 export const portfolioData: PortfolioData = {
@@ -363,5 +364,6 @@ export const portfolioData: PortfolioData = {
     }
   ],
   
-  hasMacbookModel: false
+  hasMacbookModel: false,
+  showInProgressWatermark: true
 };
