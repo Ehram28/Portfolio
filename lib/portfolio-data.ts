@@ -70,6 +70,7 @@ export type PortfolioData = {
   phone: string;
   whatsapp: string;
   profilePhoto: string;
+  cvUrl: string;
   socials: { label: string; href: string }[];
   stats: StatItem[];
   focusAreas: FocusAreaItem[];
@@ -93,6 +94,8 @@ export const portfolioData: PortfolioData = {
   phone: "+92 370 1176322",
   whatsapp: "+92 370 1176322",
   profilePhoto: "/ra/profile_Pic.png",
+  // Empty = use the bundled static CV at /resume/rizwan-ahmed-cv.pdf.
+  cvUrl: "",
   
   socials: [
     {
