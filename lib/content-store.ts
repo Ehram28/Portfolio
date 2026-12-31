@@ -11,10 +11,26 @@ import { portfolioData, type PortfolioData } from "@/lib/portfolio-data";
  */
 
 function supabaseConfig(): { url: string; serviceKey: string } | null {
-  const url = process.env.SUPABASE_URL;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const url = process.env.SUPABASE_URL?.trim();
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
   if (!url || !serviceKey) return null;
   return { url: url.replace(/\/+$/, ""), serviceKey };
+}
+
+/**
+ * New Supabase secret keys (sb_secret_...) are not JWTs: they must go in
+ * the apikey header only. Sending one as Authorization: Bearer makes
+ * PostgREST reject the request (invalid JWT / falls back to anon, so
+ * RLS blocks writes). Legacy service_role JWTs need both headers.
+ */
+function supabaseHeaders(serviceKey: string): Record<string, string> {
+  if (serviceKey.startsWith("sb_")) {
+    return { apikey: serviceKey };
+  }
+  return {
+    apikey: serviceKey,
+    Authorization: `Bearer ${serviceKey}`,
+  };
 }
 
 export async function getStoredContent(): Promise<Partial<PortfolioData> | null> {
@@ -25,10 +41,7 @@ export async function getStoredContent(): Promise<Partial<PortfolioData> | null>
     const response = await fetch(
       `${config.url}/rest/v1/portfolio_content?id=eq.main&select=data`,
       {
-        headers: {
-          apikey: config.serviceKey,
-          Authorization: `Bearer ${config.serviceKey}`,
-        },
+        headers: supabaseHeaders(config.serviceKey),
         cache: "no-store",
       }
     );
@@ -57,8 +70,7 @@ export async function saveStoredContent(
   const response = await fetch(`${config.url}/rest/v1/portfolio_content`, {
     method: "POST",
     headers: {
-      apikey: config.serviceKey,
-      Authorization: `Bearer ${config.serviceKey}`,
+      ...supabaseHeaders(config.serviceKey),
       "Content-Type": "application/json",
       Prefer: "resolution=merge-duplicates",
     },
