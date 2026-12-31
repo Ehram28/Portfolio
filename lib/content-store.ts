@@ -83,7 +83,10 @@ export async function saveStoredContent(
   });
 
   if (!response.ok) {
-    throw new Error("Failed to save content.");
+    const detail = await response.text().catch(() => "");
+    throw new Error(
+      `Supabase save failed (${response.status}): ${detail.slice(0, 300)}`
+    );
   }
 }
 
