@@ -62,6 +62,7 @@ type Draft = {
   phone: string;
   whatsapp: string;
   profilePhoto: string;
+  cvUrl: string;
   showInProgressWatermark: boolean;
   socials: SocialDraft[];
   stats: StatItem[];
@@ -107,6 +108,7 @@ function toDraft(data: PortfolioData): Draft {
     phone: data.phone,
     whatsapp: data.whatsapp,
     profilePhoto: data.profilePhoto,
+    cvUrl: data.cvUrl ?? "",
     // Content saved before this toggle existed has no value; the
     // watermark was always on then, so default to on.
     showInProgressWatermark: data.showInProgressWatermark !== false,
@@ -151,6 +153,7 @@ function fromDraft(draft: Draft): Omit<PortfolioData, "hasMacbookModel"> {
     phone: draft.phone,
     whatsapp: draft.whatsapp,
     profilePhoto: draft.profilePhoto,
+    cvUrl: draft.cvUrl,
     showInProgressWatermark: draft.showInProgressWatermark,
     socials: draft.socials,
     stats: draft.stats,
@@ -390,6 +393,7 @@ function MediaField({
   placeholder,
   accept = IMAGE_ACCEPT,
   wide,
+  helper,
 }: {
   label: string;
   value: string;
@@ -397,6 +401,7 @@ function MediaField({
   placeholder?: string;
   accept?: string;
   wide?: boolean;
+  helper?: string;
 }) {
   return (
     <div className={wide ? "md:col-span-2" : undefined}>
@@ -419,6 +424,9 @@ function MediaField({
             onChange={(event) => onChange(event.target.value)}
           />
           <UploadButton accept={accept} onUploaded={onChange} />
+          {helper ? (
+            <p className="mt-2 text-xs leading-relaxed text-zinc-400">{helper}</p>
+          ) : null}
         </div>
       </div>
     </div>
@@ -753,6 +761,14 @@ export default function AdminPage() {
               value={draft.profilePhoto}
               onChange={(value) => patchDraft({ profilePhoto: value })}
               placeholder="/ra/profile_Pic.png"
+            />
+            <MediaField
+              label="CV / Resume (upload PDF or paste a link)"
+              value={draft.cvUrl}
+              onChange={(value) => patchDraft({ cvUrl: value })}
+              placeholder="Leave empty for the built-in CV"
+              accept="application/pdf"
+              helper="Upload a PDF or paste a link. Leave empty to use the built-in CV. The View CV page and Download CV button will use this file."
             />
           </div>
         </div>
