@@ -61,6 +61,17 @@ export type SkillCategoryItem = {
   skills: string[];
 };
 
+export type BlogPostItem = {
+  title: string;
+  slug: string;
+  date: string; // YYYY-MM-DD
+  excerpt: string;
+  content: string;
+  tags: string[];
+  coverImage?: string;
+  published: boolean;
+};
+
 export type PortfolioData = {
   fullName: string;
   role: string;
@@ -81,6 +92,7 @@ export type PortfolioData = {
   projects: ProjectItem[];
   training:TrainingItem[];
   certifications: CertificationItem[];
+  blogPosts: BlogPostItem[];
   hasMacbookModel: boolean;
   showInProgressWatermark: boolean;
 };
@@ -367,6 +379,32 @@ export const portfolioData: PortfolioData = {
     }
   ],
   
+  blogPosts: [
+    {
+      // Example draft: unpublished, so nothing shows on the site until
+      // it is edited and the Published switch is turned on in /admin.
+      title: "How I analyze a Windows artifact (example draft)",
+      slug: "example-draft",
+      date: "2026-12-31",
+      excerpt:
+        "This is an example draft. Edit it in the admin panel's Blog tab, write your own walkthrough, then turn on Published to make it live.",
+      content: [
+        "This draft shows the simple format write-ups use. A blank line starts a new paragraph, like this one. Replace everything here with your own notes from the lab.",
+        "## Start with the question",
+        "Before touching any artifact, write down what you are trying to prove. For example: did this program run on the machine, and when? A clear question keeps the analysis focused and stops you from collecting data you never use.",
+        "## What I check first",
+        "- The artifact's location and timestamps, recorded before opening anything",
+        "- Whether the timestamps agree with each other or look tampered with",
+        "- Related artifacts that can confirm or contradict the first finding",
+        "> One artifact is a hint. Two artifacts agreeing is evidence.",
+        "## Write it up",
+        "Finish with what you found, what it means, and what you would check next. Short and honest beats long and vague — that is the whole style of these write-ups.",
+      ].join("\n\n"),
+      tags: ["DFIR", "Write-up"],
+      published: false,
+    },
+  ],
+
   hasMacbookModel: false,
   showInProgressWatermark: true
 };
