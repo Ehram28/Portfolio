@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { FormEvent, useState } from "react";
 import { motion } from "framer-motion";
-import { portfolioData } from "@/lib/portfolio-data";
+import { useLiveContent } from "@/lib/use-live-content";
 
 type FormStatus = "idle" | "sending" | "success" | "error";
 
 export function ContactSection() {
+  const portfolioData = useLiveContent();
   const [status, setStatus] = useState<FormStatus>("idle");
   const [message, setMessage] = useState("");
   const [copied, setCopied] = useState(false);
