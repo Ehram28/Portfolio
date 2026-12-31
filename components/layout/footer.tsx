@@ -1,7 +1,10 @@
+"use client";
+
 import Link from "next/link";
-import { portfolioData } from "@/lib/portfolio-data";
+import { useLiveContent } from "@/lib/use-live-content";
 
 export function Footer() {
+  const portfolioData = useLiveContent();
   return (
     <footer className="relative border-t border-white/10 py-12">
       <div className="mx-auto w-full max-w-6xl px-4">
