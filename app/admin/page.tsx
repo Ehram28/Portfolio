@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type {
+  BlogPostItem,
   CertificationItem,
   EducationItem,
   FocusAreaItem,
@@ -25,6 +26,7 @@ type Tab =
   | "skillCategories"
   | "education"
   | "projects"
+  | "blog"
   | "certifications"
   | "training";
 
@@ -52,6 +54,7 @@ type TrainingDraft = Omit<TrainingItem, "skills"> & { skillsText: string };
 type SkillCategoryDraft = Omit<SkillCategoryItem, "skills"> & {
   skillsText: string;
 };
+type BlogPostDraft = Omit<BlogPostItem, "tags"> & { tagsText: string };
 
 type Draft = {
   fullName: string;
@@ -72,6 +75,7 @@ type Draft = {
   skillCategories: SkillCategoryDraft[];
   education: EducationItem[];
   projects: ProjectDraft[];
+  blogPosts: BlogPostDraft[];
   certifications: CertificationDraft[];
   training: TrainingDraft[];
 };
@@ -132,6 +136,12 @@ function toDraft(data: PortfolioData): Draft {
       ...rest,
       techText: listToText(tech),
     })),
+    blogPosts: (data.blogPosts ?? []).map(({ tags, ...rest }) => ({
+      ...rest,
+      coverImage: rest.coverImage ?? "",
+      published: rest.published === true,
+      tagsText: listToText(tags),
+    })),
     certifications: data.certifications.map(({ skills, ...rest }) => ({
       ...rest,
       skillsText: listToText(skills),
@@ -175,6 +185,10 @@ function fromDraft(draft: Draft): Omit<PortfolioData, "hasMacbookModel"> {
       ...rest,
       tech: textToList(techText),
     })),
+    blogPosts: draft.blogPosts.map(({ tagsText, ...rest }) => ({
+      ...rest,
+      tags: textToList(tagsText),
+    })),
     certifications: draft.certifications.map(({ skillsText, ...rest }) => ({
       ...rest,
       skills: textToList(skillsText),
@@ -200,12 +214,14 @@ function Field({
   onChange,
   placeholder,
   wide,
+  helper,
 }: {
   label: string;
   value: string;
   onChange: (value: string) => void;
   placeholder?: string;
   wide?: boolean;
+  helper?: string;
 }) {
   return (
     <div className={wide ? "md:col-span-2" : undefined}>
@@ -216,6 +232,9 @@ function Field({
         placeholder={placeholder}
         onChange={(event) => onChange(event.target.value)}
       />
+      {helper ? (
+        <p className="mt-2 text-xs leading-relaxed text-zinc-400">{helper}</p>
+      ) : null}
     </div>
   );
 }
@@ -226,12 +245,14 @@ function TextAreaField({
   onChange,
   placeholder,
   rows = "min-h-24",
+  helper,
 }: {
   label: string;
   value: string;
   onChange: (value: string) => void;
   placeholder?: string;
   rows?: string;
+  helper?: string;
 }) {
   return (
     <div className="md:col-span-2">
@@ -242,6 +263,9 @@ function TextAreaField({
         placeholder={placeholder}
         onChange={(event) => onChange(event.target.value)}
       />
+      {helper ? (
+        <p className="mt-2 text-xs leading-relaxed text-zinc-400">{helper}</p>
+      ) : null}
     </div>
   );
 }
@@ -643,6 +667,7 @@ export default function AdminPage() {
     },
     { id: "education", label: `Education (${draft.education.length})` },
     { id: "projects", label: `Projects (${draft.projects.length})` },
+    { id: "blog", label: `Blog (${draft.blogPosts.length})` },
     {
       id: "certifications",
       label: `Certifications (${draft.certifications.length})`,
@@ -1175,6 +1200,144 @@ export default function AdminPage() {
                 image: "",
                 demoUrl: "",
                 repoUrl: "",
+              })
+            }
+          />
+        </div>
+      ) : null}
+
+      {tab === "blog" ? (
+        <div className="mt-6 space-y-5">
+          <p className="text-sm text-zinc-400">
+            Write-ups appear in the Blog section on the home page and at
+            /blog. Only posts with the Published switch on are visible to
+            visitors; drafts stay hidden.
+          </p>
+          {draft.blogPosts.map((item, index) => (
+            <EntryCard
+              key={index}
+              title={`${item.title || `Post ${index + 1}`}${
+                item.published ? "" : " (Draft)"
+              }`}
+              index={index}
+              count={draft.blogPosts.length}
+              onMove={(direction) =>
+                moveListItem("blogPosts", index, direction)
+              }
+              onDelete={() => deleteListItem("blogPosts", index)}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 bg-surface-900/60 px-4 py-3 md:col-span-2">
+                <div>
+                  <p className="text-sm font-semibold text-zinc-100">
+                    Published
+                  </p>
+                  <p className="mt-1 max-w-xl text-xs leading-relaxed text-zinc-400">
+                    {item.published
+                      ? "This post is live on the site after you save."
+                      : "Draft — hidden from visitors until you turn this on and save."}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={item.published}
+                  aria-label={`Published: ${item.title || `Post ${index + 1}`}`}
+                  onClick={() =>
+                    patchItem("blogPosts", index, {
+                      published: !item.published,
+                    })
+                  }
+                  className={`relative h-7 w-12 shrink-0 rounded-full border transition ${
+                    item.published
+                      ? "border-accent-400/60 bg-accent-500/30"
+                      : "border-white/15 bg-surface-900"
+                  }`}
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`absolute top-1/2 h-5 w-5 -translate-y-1/2 rounded-full transition-all ${
+                      item.published
+                        ? "left-[26px] bg-accent-300"
+                        : "left-[3px] bg-zinc-500"
+                    }`}
+                  />
+                </button>
+              </div>
+              <Field
+                label="Title"
+                value={item.title}
+                onChange={(value) =>
+                  patchItem("blogPosts", index, { title: value })
+                }
+                placeholder="How I analyzed a Windows artifact"
+                wide
+              />
+              <Field
+                label="Slug (URL part)"
+                value={item.slug}
+                onChange={(value) =>
+                  patchItem("blogPosts", index, { slug: value })
+                }
+                placeholder="my-first-writeup"
+                helper="The post's web address: /blog/my-first-writeup. Use lowercase letters, numbers and dashes, and keep it unique per post."
+              />
+              <Field
+                label="Date (YYYY-MM-DD)"
+                value={item.date}
+                onChange={(value) =>
+                  patchItem("blogPosts", index, { date: value })
+                }
+                placeholder="2026-12-31"
+              />
+              <TextAreaField
+                label="Excerpt (short summary shown on cards)"
+                value={item.excerpt}
+                onChange={(value) =>
+                  patchItem("blogPosts", index, { excerpt: value })
+                }
+                rows="min-h-20"
+              />
+              <TextAreaField
+                label="Content"
+                value={item.content}
+                onChange={(value) =>
+                  patchItem("blogPosts", index, { content: value })
+                }
+                rows="min-h-80"
+                helper={
+                  'Simple format: a blank line starts a new paragraph. Lines starting with "## " become headings, "- " become bullet points, and "> " become a highlighted quote.'
+                }
+              />
+              <Field
+                label="Tags (comma-separated)"
+                value={item.tagsText}
+                onChange={(value) =>
+                  patchItem("blogPosts", index, { tagsText: value })
+                }
+                placeholder="DFIR, Write-up"
+              />
+              <MediaField
+                label="Cover Image (optional, upload or URL)"
+                value={item.coverImage ?? ""}
+                onChange={(value) =>
+                  patchItem("blogPosts", index, { coverImage: value })
+                }
+                placeholder="Leave empty for no cover image"
+              />
+            </EntryCard>
+          ))}
+          <AddButton
+            label="Add Post"
+            onClick={() =>
+              addListItem("blogPosts", {
+                title: "",
+                slug: "",
+                date: new Date().toISOString().slice(0, 10),
+                excerpt: "",
+                content: "",
+                tagsText: "",
+                coverImage: "",
+                published: false,
               })
             }
           />
