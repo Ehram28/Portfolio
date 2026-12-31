@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type {
   CertificationItem,
   EducationItem,
@@ -304,6 +304,122 @@ function AddButton({
   );
 }
 
+const IMAGE_ACCEPT = "image/png,image/jpeg,image/webp,image/gif,image/svg+xml";
+const IMAGE_OR_PDF_ACCEPT = `${IMAGE_ACCEPT},application/pdf`;
+
+function looksLikeImage(value: string): boolean {
+  return /\.(png|jpe?g|webp|gif|svg)(\?.*)?$/i.test(value.trim());
+}
+
+function UploadButton({
+  accept,
+  onUploaded,
+}: {
+  accept: string;
+  onUploaded: (url: string) => void;
+}) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState("");
+
+  async function handleFile(file: File | undefined) {
+    if (!file) return;
+    setUploading(true);
+    setError("");
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const response = await fetch("/api/admin/upload", {
+        method: "POST",
+        body: formData,
+      });
+      const data = (await response.json().catch(() => null)) as {
+        ok?: boolean;
+        url?: string;
+        error?: string;
+      } | null;
+      if (!response.ok || !data?.ok || !data.url) {
+        setError(data?.error ?? "Upload failed. Please try again.");
+        return;
+      }
+      onUploaded(data.url);
+    } catch {
+      setError("Upload failed. Please check your connection and try again.");
+    } finally {
+      setUploading(false);
+      if (inputRef.current) inputRef.current.value = "";
+    }
+  }
+
+  return (
+    <div className="mt-2">
+      <input
+        ref={inputRef}
+        type="file"
+        accept={accept}
+        className="hidden"
+        onChange={(event) => void handleFile(event.target.files?.[0])}
+      />
+      <button
+        type="button"
+        className={smallButtonClass}
+        disabled={uploading}
+        onClick={() => inputRef.current?.click()}
+      >
+        {uploading ? "Uploading…" : "Upload File"}
+      </button>
+      {error ? <p className="mt-2 text-sm text-red-300">{error}</p> : null}
+    </div>
+  );
+}
+
+/**
+ * A URL field with an upload button: uploading fills the field with the
+ * stored file's public URL. The text input stays editable for pasting
+ * an existing path or link. Shows a thumbnail for image values.
+ */
+function MediaField({
+  label,
+  value,
+  onChange,
+  placeholder,
+  accept = IMAGE_ACCEPT,
+  wide,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+  accept?: string;
+  wide?: boolean;
+}) {
+  return (
+    <div className={wide ? "md:col-span-2" : undefined}>
+      <label className={labelClass}>{label}</label>
+      <div className="flex items-start gap-3">
+        {value && looksLikeImage(value) ? (
+          // Plain img on purpose: admin preview of an arbitrary URL.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={value}
+            alt=""
+            className="h-14 w-14 shrink-0 rounded-xl border border-white/10 object-cover"
+          />
+        ) : null}
+        <div className="min-w-0 flex-1">
+          <input
+            className={inputClass}
+            value={value}
+            placeholder={placeholder}
+            onChange={(event) => onChange(event.target.value)}
+          />
+          <UploadButton accept={accept} onUploaded={onChange} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function AdminPage() {
   const [status, setStatus] = useState<Status>("loading");
   const [tab, setTab] = useState<Tab>("profile");
@@ -588,8 +704,8 @@ export default function AdminPage() {
               value={draft.whatsapp}
               onChange={(value) => patchDraft({ whatsapp: value })}
             />
-            <Field
-              label="Profile Photo (path or URL)"
+            <MediaField
+              label="Profile Photo (upload, path or URL)"
               value={draft.profilePhoto}
               onChange={(value) => patchDraft({ profilePhoto: value })}
               placeholder="/ra/profile_Pic.png"
@@ -962,8 +1078,8 @@ export default function AdminPage() {
                 placeholder="Python, FastAPI, Next.js"
                 wide
               />
-              <Field
-                label="Image (path or URL)"
+              <MediaField
+                label="Image (upload, path or URL)"
                 value={item.image}
                 onChange={(value) =>
                   patchItem("projects", index, { image: value })
@@ -1055,13 +1171,14 @@ export default function AdminPage() {
                   patchItem("certifications", index, { details: value })
                 }
               />
-              <Field
-                label="Certificate URL"
+              <MediaField
+                label="Certificate (upload image/PDF, or URL)"
                 value={item.certificateUrl ?? ""}
                 onChange={(value) =>
                   patchItem("certifications", index, { certificateUrl: value })
                 }
                 placeholder="https://… or /certificates/file.pdf"
+                accept={IMAGE_OR_PDF_ACCEPT}
               />
               <Field
                 label="Verification URL"
