@@ -1,5 +1,6 @@
 
 import { portfolioData, type PortfolioData } from "@/lib/portfolio-data";
+import { supabaseConfig, supabaseHeaders } from "@/lib/supabase-server";
 
 /**
  * Server-only content store backed by Supabase PostgREST.
@@ -9,29 +10,6 @@ import { portfolioData, type PortfolioData } from "@/lib/portfolio-data";
  * per top-level key, so the site keeps working even if the database is
  * empty or unreachable.
  */
-
-function supabaseConfig(): { url: string; serviceKey: string } | null {
-  const url = process.env.SUPABASE_URL?.trim();
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
-  if (!url || !serviceKey) return null;
-  return { url: url.replace(/\/+$/, ""), serviceKey };
-}
-
-/**
- * New Supabase secret keys (sb_secret_...) are not JWTs: they must go in
- * the apikey header only. Sending one as Authorization: Bearer makes
- * PostgREST reject the request (invalid JWT / falls back to anon, so
- * RLS blocks writes). Legacy service_role JWTs need both headers.
- */
-function supabaseHeaders(serviceKey: string): Record<string, string> {
-  if (serviceKey.startsWith("sb_")) {
-    return { apikey: serviceKey };
-  }
-  return {
-    apikey: serviceKey,
-    Authorization: `Bearer ${serviceKey}`,
-  };
-}
 
 export async function getStoredContent(): Promise<Partial<PortfolioData> | null> {
   const config = supabaseConfig();
