@@ -1,9 +1,10 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { portfolioData } from "@/lib/portfolio-data";
+import { useLiveContent } from "@/lib/use-live-content";
 
 export function UpdatesSection() {
+  const portfolioData = useLiveContent();
   return (
     <section id="updates" className="section-divider section-shell">
       <div className="grid gap-8 lg:grid-cols-[0.86fr_1.14fr]">
