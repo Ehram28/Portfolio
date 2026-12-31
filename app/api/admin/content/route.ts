@@ -3,12 +3,19 @@ import {
   ADMIN_SESSION_COOKIE,
   verifySessionCookieValue,
 } from "@/lib/admin-auth";
+import { getMergedContent, saveStoredContent } from "@/lib/content-store";
 import {
-  getMergedContent,
-  getStoredContent,
-  saveStoredContent,
-} from "@/lib/content-store";
-import type { CertificationItem, TrainingItem } from "@/lib/portfolio-data";
+  portfolioData,
+  type CertificationItem,
+  type EducationItem,
+  type FocusAreaItem,
+  type PortfolioData,
+  type ProjectItem,
+  type SkillCategoryItem,
+  type StatItem,
+  type TrainingItem,
+  type UpdateItem,
+} from "@/lib/portfolio-data";
 
 export const dynamic = "force-dynamic";
 
@@ -29,6 +36,9 @@ function badRequest(message: string) {
 function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
 }
+
+// --- Field parsers. Each returns the value, undefined for an absent
+// optional field, or null when the value is present but invalid. ---
 
 function requiredString(
   record: Record<string, unknown>,
@@ -58,33 +68,147 @@ function stringArray(
   return value as string[];
 }
 
-function parseCertifications(value: unknown): CertificationItem[] | null {
-  if (!Array.isArray(value)) return null;
-
-  const result: CertificationItem[] = [];
-  for (const entry of value) {
-    if (!isRecord(entry)) return null;
-    const title = requiredString(entry, "title");
-    const issuer = requiredString(entry, "issuer");
-    const date = requiredString(entry, "date");
-    const details = optionalString(entry, "details");
-    const certificateUrl = optionalString(entry, "certificateUrl");
-    const verificationUrl = optionalString(entry, "verificationUrl");
-    const credentialUrl = optionalString(entry, "credentialUrl");
-    const skills = stringArray(entry, "skills");
-    if (
-      title === null ||
-      issuer === null ||
-      date === null ||
-      details === null ||
-      certificateUrl === null ||
-      verificationUrl === null ||
-      credentialUrl === null ||
-      skills === null
-    ) {
-      return null;
+// Generic list parser: `parse` returns the item or the name of the
+// first invalid field, so errors can point at the exact spot.
+function parseList<T>(
+  section: string,
+  value: unknown,
+  parse: (entry: Record<string, unknown>) => T | string
+): T[] | string {
+  if (!Array.isArray(value)) return `${section} must be a list.`;
+  const result: T[] = [];
+  for (let i = 0; i < value.length; i++) {
+    const entry = value[i];
+    if (!isRecord(entry)) return `${section} entry ${i + 1} is invalid.`;
+    const parsed = parse(entry);
+    if (typeof parsed === "string") {
+      return `${section} entry ${i + 1}: ${parsed} is invalid or missing.`;
     }
-    result.push({
+    result.push(parsed);
+  }
+  return result;
+}
+
+function parseSocials(value: unknown) {
+  return parseList("Socials", value, (entry) => {
+    const label = requiredString(entry, "label");
+    if (label === null) return "label";
+    const href = requiredString(entry, "href");
+    if (href === null) return "href";
+    return { label, href };
+  });
+}
+
+function parseStats(value: unknown) {
+  return parseList<StatItem>("Stats", value, (entry) => {
+    const label = requiredString(entry, "label");
+    if (label === null) return "label";
+    const statValue = requiredString(entry, "value");
+    if (statValue === null) return "value";
+    const detail = requiredString(entry, "detail");
+    if (detail === null) return "detail";
+    return { label, value: statValue, detail };
+  });
+}
+
+function parseFocusAreas(value: unknown) {
+  return parseList<FocusAreaItem>("Focus Areas", value, (entry) => {
+    const title = requiredString(entry, "title");
+    if (title === null) return "title";
+    const description = requiredString(entry, "description");
+    if (description === null) return "description";
+    const tools = stringArray(entry, "tools");
+    if (tools === null) return "tools";
+    return { title, description, tools: tools ?? [] };
+  });
+}
+
+function parseUpdates(value: unknown) {
+  return parseList<UpdateItem>("Updates", value, (entry) => {
+    const title = requiredString(entry, "title");
+    if (title === null) return "title";
+    const status = requiredString(entry, "status");
+    if (status === null) return "status";
+    const description = requiredString(entry, "description");
+    if (description === null) return "description";
+    const points = stringArray(entry, "points");
+    if (points === null) return "points";
+    return { title, status, description, points: points ?? [] };
+  });
+}
+
+function parseSkillCategories(value: unknown) {
+  return parseList<SkillCategoryItem>("Skill Categories", value, (entry) => {
+    const name = requiredString(entry, "name");
+    if (name === null) return "name";
+    const command = requiredString(entry, "command");
+    if (command === null) return "command";
+    const summary = requiredString(entry, "summary");
+    if (summary === null) return "summary";
+    const skills = stringArray(entry, "skills");
+    if (skills === null) return "skills";
+    return { name, command, summary, skills: skills ?? [] };
+  });
+}
+
+function parseEducation(value: unknown) {
+  return parseList<EducationItem>("Education", value, (entry) => {
+    const level = requiredString(entry, "level");
+    if (level === null) return "level";
+    const institute = requiredString(entry, "institute");
+    if (institute === null) return "institute";
+    const years = requiredString(entry, "years");
+    if (years === null) return "years";
+    const grade = requiredString(entry, "grade");
+    if (grade === null) return "grade";
+    return { level, institute, years, grade };
+  });
+}
+
+function parseProjects(value: unknown) {
+  return parseList<ProjectItem>("Projects", value, (entry) => {
+    const title = requiredString(entry, "title");
+    if (title === null) return "title";
+    const description = requiredString(entry, "description");
+    if (description === null) return "description";
+    const tech = stringArray(entry, "tech");
+    if (tech === null) return "tech";
+    const image = requiredString(entry, "image");
+    if (image === null) return "image";
+    const demoUrl = optionalString(entry, "demoUrl");
+    if (demoUrl === null) return "demoUrl";
+    const repoUrl = optionalString(entry, "repoUrl");
+    if (repoUrl === null) return "repoUrl";
+    return {
+      title,
+      description,
+      tech: tech ?? [],
+      image,
+      ...(demoUrl !== undefined ? { demoUrl } : {}),
+      ...(repoUrl !== undefined ? { repoUrl } : {}),
+    };
+  });
+}
+
+function parseCertifications(value: unknown) {
+  return parseList<CertificationItem>("Certifications", value, (entry) => {
+    const title = requiredString(entry, "title");
+    if (title === null) return "title";
+    const issuer = requiredString(entry, "issuer");
+    if (issuer === null) return "issuer";
+    const date = requiredString(entry, "date");
+    if (date === null) return "date";
+    const details = optionalString(entry, "details");
+    if (details === null) return "details";
+    const certificateUrl = optionalString(entry, "certificateUrl");
+    if (certificateUrl === null) return "certificateUrl";
+    const verificationUrl = optionalString(entry, "verificationUrl");
+    if (verificationUrl === null) return "verificationUrl";
+    const credentialUrl = optionalString(entry, "credentialUrl");
+    if (credentialUrl === null) return "credentialUrl";
+    const skills = stringArray(entry, "skills");
+    if (skills === null) return "skills";
+    return {
       title,
       issuer,
       date,
@@ -93,39 +217,34 @@ function parseCertifications(value: unknown): CertificationItem[] | null {
       ...(certificateUrl !== undefined ? { certificateUrl } : {}),
       ...(verificationUrl !== undefined ? { verificationUrl } : {}),
       ...(credentialUrl !== undefined ? { credentialUrl } : {}),
-    });
-  }
-  return result;
+    };
+  });
 }
 
 const TRAINING_TYPES = ["Training", "Internship", "Job"] as const;
 
-function parseTraining(value: unknown): TrainingItem[] | null {
-  if (!Array.isArray(value)) return null;
-
-  const result: TrainingItem[] = [];
-  for (const entry of value) {
-    if (!isRecord(entry)) return null;
+function parseTraining(value: unknown) {
+  return parseList<TrainingItem>("Training", value, (entry) => {
     const title = requiredString(entry, "title");
+    if (title === null) return "title";
     const organization = requiredString(entry, "organization");
+    if (organization === null) return "organization";
     const description = requiredString(entry, "description");
+    if (description === null) return "description";
     const years = optionalString(entry, "years");
+    if (years === null) return "years";
     const credentialUrl = optionalString(entry, "credentialUrl");
+    if (credentialUrl === null) return "credentialUrl";
     const skills = stringArray(entry, "skills");
+    if (skills === null) return "skills";
     const type = entry.type;
     if (
-      title === null ||
-      organization === null ||
-      description === null ||
-      years === null ||
-      credentialUrl === null ||
-      skills === null ||
       typeof type !== "string" ||
       !(TRAINING_TYPES as readonly string[]).includes(type)
     ) {
-      return null;
+      return "type";
     }
-    result.push({
+    return {
       title,
       organization,
       type: type as TrainingItem["type"],
@@ -133,22 +252,28 @@ function parseTraining(value: unknown): TrainingItem[] | null {
       skills: skills ?? [],
       years: years ?? "",
       ...(credentialUrl !== undefined ? { credentialUrl } : {}),
-    });
-  }
-  return result;
+    };
+  });
 }
+
+const PROFILE_FIELDS = [
+  "fullName",
+  "role",
+  "location",
+  "bio",
+  "email",
+  "phone",
+  "whatsapp",
+  "profilePhoto",
+] as const;
 
 export async function GET(request: NextRequest) {
   if (!isAuthorized(request)) return unauthorized();
 
   const content = await getMergedContent();
-  return NextResponse.json(
-    {
-      certifications: content.certifications,
-      training: content.training,
-    },
-    { headers: { "Cache-Control": "no-store" } }
-  );
+  return NextResponse.json(content, {
+    headers: { "Cache-Control": "no-store" },
+  });
 }
 
 export async function PUT(request: NextRequest) {
@@ -164,23 +289,65 @@ export async function PUT(request: NextRequest) {
     return badRequest("Request body must be an object.");
   }
 
-  const certifications = parseCertifications(body.certifications);
-  if (certifications === null) {
-    return badRequest(
-      "Certifications must be a list of entries with title, issuer, and date."
-    );
+  const profile: Partial<PortfolioData> = {};
+  for (const field of PROFILE_FIELDS) {
+    const value = requiredString(body, field);
+    if (value === null) {
+      return badRequest(`Profile field "${field}" is required.`);
+    }
+    profile[field] = value;
   }
 
-  const training = parseTraining(body.training);
-  if (training === null) {
-    return badRequest(
-      "Training must be a list of entries with title, organization, type, and description."
-    );
+  const skills = stringArray(body, "skills");
+  if (skills === undefined || skills === null) {
+    return badRequest("Skills must be a list of text values.");
   }
+
+  // Older saved payloads predate skill categories; fall back to the
+  // static defaults rather than rejecting the save.
+  const skillCategories =
+    body.skillCategories === undefined
+      ? portfolioData.skillCategories
+      : parseSkillCategories(body.skillCategories);
+  if (typeof skillCategories === "string") {
+    return badRequest(skillCategories);
+  }
+
+  const socials = parseSocials(body.socials);
+  if (typeof socials === "string") return badRequest(socials);
+  const stats = parseStats(body.stats);
+  if (typeof stats === "string") return badRequest(stats);
+  const focusAreas = parseFocusAreas(body.focusAreas);
+  if (typeof focusAreas === "string") return badRequest(focusAreas);
+  const updates = parseUpdates(body.updates);
+  if (typeof updates === "string") return badRequest(updates);
+  const education = parseEducation(body.education);
+  if (typeof education === "string") return badRequest(education);
+  const projects = parseProjects(body.projects);
+  if (typeof projects === "string") return badRequest(projects);
+  const training = parseTraining(body.training);
+  if (typeof training === "string") return badRequest(training);
+  const certifications = parseCertifications(body.certifications);
+  if (typeof certifications === "string") return badRequest(certifications);
+
+  const content: PortfolioData = {
+    ...(profile as Pick<PortfolioData, (typeof PROFILE_FIELDS)[number]>),
+    socials,
+    stats,
+    focusAreas,
+    updates,
+    skills,
+    skillCategories,
+    education,
+    projects,
+    training,
+    certifications,
+    // Code-only flag; never editable from the panel.
+    hasMacbookModel: portfolioData.hasMacbookModel,
+  };
 
   try {
-    const existing = (await getStoredContent()) ?? {};
-    await saveStoredContent({ ...existing, certifications, training });
+    await saveStoredContent(content);
   } catch (error) {
     // Authenticated admin only: surface the storage error so setup
     // problems (table, key, URL) can be diagnosed from the panel.
