@@ -5,13 +5,13 @@ import { motion } from "framer-motion";
 import { CanvasWrapper } from "@/components/three/canvas-wrapper";
 import { HeroScene } from "@/components/three/hero-scene";
 import { MacbookModel } from "@/components/three/macbook-model";
-import { portfolioData } from "@/lib/portfolio-data";
-
-const projectNames = portfolioData.projects
-  .map((project) => project.title)
-  .join(", ");
+import { useLiveContent } from "@/lib/use-live-content";
 
 export function HeroSection() {
+  const portfolioData = useLiveContent();
+  const projectNames = portfolioData.projects
+    .map((project) => project.title)
+    .join(", ");
   return (
     <section
       id="home"
