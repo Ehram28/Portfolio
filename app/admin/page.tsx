@@ -1,11 +1,32 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import type { CertificationItem, TrainingItem } from "@/lib/portfolio-data";
+import type {
+  CertificationItem,
+  EducationItem,
+  FocusAreaItem,
+  PortfolioData,
+  ProjectItem,
+  SkillCategoryItem,
+  StatItem,
+  TrainingItem,
+  UpdateItem,
+} from "@/lib/portfolio-data";
 
 type Status = "loading" | "login" | "ready";
 type SaveState = "idle" | "saving" | "saved" | "error";
-type Tab = "certifications" | "training";
+type Tab =
+  | "profile"
+  | "socials"
+  | "stats"
+  | "focusAreas"
+  | "updates"
+  | "skills"
+  | "skillCategories"
+  | "education"
+  | "projects"
+  | "certifications"
+  | "training";
 
 const TRAINING_TYPES: TrainingItem["type"][] = ["Training", "Internship", "Job"];
 
@@ -15,16 +36,146 @@ const labelClass =
   "mb-1 block text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-400";
 const smallButtonClass =
   "rounded-full border border-white/15 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-200 transition hover:border-accent-400 hover:text-accent-300 disabled:cursor-not-allowed disabled:opacity-40";
+const tabActiveClass =
+  "rounded-full border border-accent-400/60 bg-accent-500/10 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-accent-300";
 
-function skillsToText(skills: string[] | undefined): string {
-  return (skills ?? []).join(", ");
+// Draft shapes: list-of-string fields are edited as raw text so typing
+// commas/newlines is not fought by re-parsing on every keystroke.
+type SocialDraft = { label: string; href: string };
+type FocusAreaDraft = Omit<FocusAreaItem, "tools"> & { toolsText: string };
+type UpdateDraft = Omit<UpdateItem, "points"> & { pointsText: string };
+type ProjectDraft = Omit<ProjectItem, "tech"> & { techText: string };
+type CertificationDraft = Omit<CertificationItem, "skills"> & {
+  skillsText: string;
+};
+type TrainingDraft = Omit<TrainingItem, "skills"> & { skillsText: string };
+type SkillCategoryDraft = Omit<SkillCategoryItem, "skills"> & {
+  skillsText: string;
+};
+
+type Draft = {
+  fullName: string;
+  role: string;
+  location: string;
+  bio: string;
+  email: string;
+  phone: string;
+  whatsapp: string;
+  profilePhoto: string;
+  socials: SocialDraft[];
+  stats: StatItem[];
+  focusAreas: FocusAreaDraft[];
+  updates: UpdateDraft[];
+  skillsText: string;
+  skillCategories: SkillCategoryDraft[];
+  education: EducationItem[];
+  projects: ProjectDraft[];
+  certifications: CertificationDraft[];
+  training: TrainingDraft[];
+};
+
+function listToText(items: string[] | undefined): string {
+  return (items ?? []).join(", ");
 }
 
-function textToSkills(text: string): string[] {
+function textToList(text: string): string[] {
   return text
     .split(",")
-    .map((skill) => skill.trim())
+    .map((item) => item.trim())
     .filter(Boolean);
+}
+
+function linesToText(items: string[] | undefined): string {
+  return (items ?? []).join("\n");
+}
+
+function textToLines(text: string): string[] {
+  return text
+    .split("\n")
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
+function toDraft(data: PortfolioData): Draft {
+  return {
+    fullName: data.fullName,
+    role: data.role,
+    location: data.location,
+    bio: data.bio,
+    email: data.email,
+    phone: data.phone,
+    whatsapp: data.whatsapp,
+    profilePhoto: data.profilePhoto,
+    socials: data.socials.map((item) => ({ ...item })),
+    stats: data.stats.map((item) => ({ ...item })),
+    focusAreas: data.focusAreas.map(({ tools, ...rest }) => ({
+      ...rest,
+      toolsText: listToText(tools),
+    })),
+    updates: data.updates.map(({ points, ...rest }) => ({
+      ...rest,
+      pointsText: linesToText(points),
+    })),
+    skillsText: linesToText(data.skills),
+    skillCategories: (data.skillCategories ?? []).map(({ skills, ...rest }) => ({
+      ...rest,
+      skillsText: listToText(skills),
+    })),
+    education: data.education.map((item) => ({ ...item })),
+    projects: data.projects.map(({ tech, ...rest }) => ({
+      ...rest,
+      techText: listToText(tech),
+    })),
+    certifications: data.certifications.map(({ skills, ...rest }) => ({
+      ...rest,
+      skillsText: listToText(skills),
+    })),
+    training: data.training.map(({ skills, ...rest }) => ({
+      ...rest,
+      skillsText: listToText(skills),
+    })),
+  };
+}
+
+function fromDraft(draft: Draft): Omit<PortfolioData, "hasMacbookModel"> {
+  return {
+    fullName: draft.fullName,
+    role: draft.role,
+    location: draft.location,
+    bio: draft.bio,
+    email: draft.email,
+    phone: draft.phone,
+    whatsapp: draft.whatsapp,
+    profilePhoto: draft.profilePhoto,
+    socials: draft.socials,
+    stats: draft.stats,
+    focusAreas: draft.focusAreas.map(({ toolsText, ...rest }) => ({
+      ...rest,
+      tools: textToList(toolsText),
+    })),
+    updates: draft.updates.map(({ pointsText, ...rest }) => ({
+      ...rest,
+      points: textToLines(pointsText),
+    })),
+    skills: textToLines(draft.skillsText),
+    skillCategories: draft.skillCategories.map(({ skillsText, ...rest }) => ({
+      ...rest,
+      skills: textToList(skillsText),
+    })),
+    education: draft.education,
+    projects: draft.projects.map(({ techText, ...rest }) => ({
+      ...rest,
+      tech: textToList(techText),
+    })),
+    certifications: draft.certifications.map(({ skillsText, ...rest }) => ({
+      ...rest,
+      skills: textToList(skillsText),
+    })),
+    training: draft.training.map(({ skillsText, ...rest }) => ({
+      ...rest,
+      skills: textToList(skillsText),
+    })),
+  };
 }
 
 function moveItem<T>(items: T[], index: number, direction: -1 | 1): T[] {
@@ -35,16 +186,130 @@ function moveItem<T>(items: T[], index: number, direction: -1 | 1): T[] {
   return next;
 }
 
+function Field({
+  label,
+  value,
+  onChange,
+  placeholder,
+  wide,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+  wide?: boolean;
+}) {
+  return (
+    <div className={wide ? "md:col-span-2" : undefined}>
+      <label className={labelClass}>{label}</label>
+      <input
+        className={inputClass}
+        value={value}
+        placeholder={placeholder}
+        onChange={(event) => onChange(event.target.value)}
+      />
+    </div>
+  );
+}
+
+function TextAreaField({
+  label,
+  value,
+  onChange,
+  placeholder,
+  rows = "min-h-24",
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+  rows?: string;
+}) {
+  return (
+    <div className="md:col-span-2">
+      <label className={labelClass}>{label}</label>
+      <textarea
+        className={`${inputClass} ${rows}`}
+        value={value}
+        placeholder={placeholder}
+        onChange={(event) => onChange(event.target.value)}
+      />
+    </div>
+  );
+}
+
+function EntryCard({
+  title,
+  index,
+  count,
+  onMove,
+  onDelete,
+  children,
+}: {
+  title: string;
+  index: number;
+  count: number;
+  onMove: (direction: -1 | 1) => void;
+  onDelete: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="glass-panel p-5 md:p-6">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-base font-semibold text-zinc-100">{title}</h2>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            className={smallButtonClass}
+            disabled={index === 0}
+            onClick={() => onMove(-1)}
+          >
+            ↑ Up
+          </button>
+          <button
+            type="button"
+            className={smallButtonClass}
+            disabled={index === count - 1}
+            onClick={() => onMove(1)}
+          >
+            ↓ Down
+          </button>
+          <button
+            type="button"
+            className={`${smallButtonClass} hover:!border-red-400 hover:!text-red-300`}
+            onClick={() => {
+              if (window.confirm(`Delete "${title}"?`)) onDelete();
+            }}
+          >
+            Delete
+          </button>
+        </div>
+      </div>
+      <div className="grid gap-4 md:grid-cols-2">{children}</div>
+    </div>
+  );
+}
+
+function AddButton({
+  label,
+  onClick,
+}: {
+  label: string;
+  onClick: () => void;
+}) {
+  return (
+    <button type="button" className={smallButtonClass} onClick={onClick}>
+      + {label}
+    </button>
+  );
+}
+
 export default function AdminPage() {
   const [status, setStatus] = useState<Status>("loading");
-  const [tab, setTab] = useState<Tab>("certifications");
+  const [tab, setTab] = useState<Tab>("profile");
   const [password, setPassword] = useState("");
   const [loginError, setLoginError] = useState("");
-  const [certifications, setCertifications] = useState<CertificationItem[]>([]);
-  const [training, setTraining] = useState<TrainingItem[]>([]);
-  // Raw text for skills inputs so typing commas is not fought by re-parsing.
-  const [certSkillsText, setCertSkillsText] = useState<string[]>([]);
-  const [trainingSkillsText, setTrainingSkillsText] = useState<string[]>([]);
+  const [draft, setDraft] = useState<Draft | null>(null);
   const [saveState, setSaveState] = useState<SaveState>("idle");
   const [saveMessage, setSaveMessage] = useState("");
 
@@ -58,18 +323,8 @@ export default function AdminPage() {
         return;
       }
       if (!response.ok) throw new Error("load failed");
-      const data = (await response.json()) as {
-        certifications: CertificationItem[];
-        training: TrainingItem[];
-      };
-      setCertifications(data.certifications ?? []);
-      setTraining(data.training ?? []);
-      setCertSkillsText(
-        (data.certifications ?? []).map((cert) => skillsToText(cert.skills))
-      );
-      setTrainingSkillsText(
-        (data.training ?? []).map((item) => skillsToText(item.skills))
-      );
+      const data = (await response.json()) as PortfolioData;
+      setDraft(toDraft(data));
       setStatus("ready");
     } catch {
       setStatus("login");
@@ -104,30 +359,19 @@ export default function AdminPage() {
 
   async function handleLogout() {
     await fetch("/api/admin/login", { method: "DELETE" }).catch(() => null);
-    setCertifications([]);
-    setTraining([]);
-    setCertSkillsText([]);
-    setTrainingSkillsText([]);
+    setDraft(null);
     setStatus("login");
   }
 
   async function handleSave() {
+    if (!draft) return;
     setSaveState("saving");
     setSaveMessage("");
     try {
       const response = await fetch("/api/admin/content", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          certifications: certifications.map((cert, i) => ({
-            ...cert,
-            skills: textToSkills(certSkillsText[i] ?? ""),
-          })),
-          training: training.map((item, i) => ({
-            ...item,
-            skills: textToSkills(trainingSkillsText[i] ?? ""),
-          })),
-        }),
+        body: JSON.stringify(fromDraft(draft)),
       });
       const data = (await response.json().catch(() => null)) as {
         ok?: boolean;
@@ -146,19 +390,63 @@ export default function AdminPage() {
     }
   }
 
-  function updateCertification(
+  // --- Draft mutation helpers ---
+  function patchDraft(patch: Partial<Draft>) {
+    setDraft((current) => (current ? { ...current, ...patch } : current));
+    setSaveState("idle");
+  }
+
+  function patchItem<K extends keyof Draft>(
+    key: K,
     index: number,
-    patch: Partial<CertificationItem>
+    patch: Partial<Draft[K][number]>
   ) {
-    setCertifications((items) =>
-      items.map((item, i) => (i === index ? { ...item, ...patch } : item))
+    setDraft((current) => {
+      if (!current) return current;
+      const items = current[key] as unknown[];
+      return {
+        ...current,
+        [key]: items.map((item, i) =>
+          i === index ? { ...(item as object), ...patch } : item
+        ),
+      };
+    });
+    setSaveState("idle");
+  }
+
+  function moveListItem<K extends keyof Draft>(
+    key: K,
+    index: number,
+    direction: -1 | 1
+  ) {
+    setDraft((current) =>
+      current
+        ? {
+            ...current,
+            [key]: moveItem(current[key] as unknown[], index, direction),
+          }
+        : current
     );
     setSaveState("idle");
   }
 
-  function updateTraining(index: number, patch: Partial<TrainingItem>) {
-    setTraining((items) =>
-      items.map((item, i) => (i === index ? { ...item, ...patch } : item))
+  function deleteListItem<K extends keyof Draft>(key: K, index: number) {
+    setDraft((current) =>
+      current
+        ? {
+            ...current,
+            [key]: (current[key] as unknown[]).filter((_, i) => i !== index),
+          }
+        : current
+    );
+    setSaveState("idle");
+  }
+
+  function addListItem<K extends keyof Draft>(key: K, item: Draft[K][number]) {
+    setDraft((current) =>
+      current
+        ? { ...current, [key]: [...(current[key] as unknown[]), item] }
+        : current
     );
     setSaveState("idle");
   }
@@ -171,14 +459,14 @@ export default function AdminPage() {
     );
   }
 
-  if (status === "login") {
+  if (status === "login" || !draft) {
     return (
       <section className="section-shell">
         <div className="glass-panel mx-auto max-w-md p-6 md:p-8">
           <p className="section-kicker">Admin</p>
           <h1 className="section-title mt-2">Portfolio Admin</h1>
           <p className="mt-3 text-sm text-zinc-300">
-            Sign in to edit certifications and training entries.
+            Sign in to edit your portfolio content, from home to contact.
           </p>
           <form onSubmit={handleLogin} className="mt-6 space-y-4">
             <div>
@@ -210,6 +498,26 @@ export default function AdminPage() {
     );
   }
 
+  const tabs: { id: Tab; label: string }[] = [
+    { id: "profile", label: "Profile" },
+    { id: "socials", label: `Socials (${draft.socials.length})` },
+    { id: "stats", label: `Stats (${draft.stats.length})` },
+    { id: "focusAreas", label: `Focus Areas (${draft.focusAreas.length})` },
+    { id: "updates", label: `Updates (${draft.updates.length})` },
+    { id: "skills", label: "Skills" },
+    {
+      id: "skillCategories",
+      label: `Skill Categories (${draft.skillCategories.length})`,
+    },
+    { id: "education", label: `Education (${draft.education.length})` },
+    { id: "projects", label: `Projects (${draft.projects.length})` },
+    {
+      id: "certifications",
+      label: `Certifications (${draft.certifications.length})`,
+    },
+    { id: "training", label: `Training (${draft.training.length})` },
+  ];
+
   return (
     <section className="section-shell">
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -217,8 +525,9 @@ export default function AdminPage() {
           <p className="section-kicker">Admin</p>
           <h1 className="section-title mt-2">Portfolio Admin</h1>
           <p className="mt-2 max-w-2xl text-sm text-zinc-300">
-            Edit certifications and training entries, then save. Changes appear
-            on the live site immediately.
+            Edit any section of the site, then save. One Save publishes
+            everything at once, and changes appear on the live site
+            immediately.
           </p>
         </div>
         <button type="button" onClick={handleLogout} className={smallButtonClass}>
@@ -227,352 +536,662 @@ export default function AdminPage() {
       </div>
 
       <div className="mt-8 flex flex-wrap gap-2">
-        <button
-          type="button"
-          onClick={() => setTab("certifications")}
-          className={
-            tab === "certifications"
-              ? "rounded-full border border-accent-400/60 bg-accent-500/10 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-accent-300"
-              : smallButtonClass
-          }
-        >
-          Certifications ({certifications.length})
-        </button>
-        <button
-          type="button"
-          onClick={() => setTab("training")}
-          className={
-            tab === "training"
-              ? "rounded-full border border-accent-400/60 bg-accent-500/10 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-accent-300"
-              : smallButtonClass
-          }
-        >
-          Training & Experience ({training.length})
-        </button>
+        {tabs.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => setTab(item.id)}
+            className={tab === item.id ? tabActiveClass : smallButtonClass}
+          >
+            {item.label}
+          </button>
+        ))}
       </div>
+
+      {tab === "profile" ? (
+        <div className="glass-panel mt-6 p-5 md:p-6">
+          <div className="grid gap-4 md:grid-cols-2">
+            <Field
+              label="Full Name"
+              value={draft.fullName}
+              onChange={(value) => patchDraft({ fullName: value })}
+            />
+            <Field
+              label="Location"
+              value={draft.location}
+              onChange={(value) => patchDraft({ location: value })}
+            />
+            <Field
+              label="Role / Title"
+              value={draft.role}
+              onChange={(value) => patchDraft({ role: value })}
+              wide
+            />
+            <TextAreaField
+              label="Bio"
+              value={draft.bio}
+              onChange={(value) => patchDraft({ bio: value })}
+              rows="min-h-32"
+            />
+            <Field
+              label="Email"
+              value={draft.email}
+              onChange={(value) => patchDraft({ email: value })}
+            />
+            <Field
+              label="Phone"
+              value={draft.phone}
+              onChange={(value) => patchDraft({ phone: value })}
+            />
+            <Field
+              label="WhatsApp"
+              value={draft.whatsapp}
+              onChange={(value) => patchDraft({ whatsapp: value })}
+            />
+            <Field
+              label="Profile Photo (path or URL)"
+              value={draft.profilePhoto}
+              onChange={(value) => patchDraft({ profilePhoto: value })}
+              placeholder="/ra/profile_Pic.png"
+            />
+          </div>
+        </div>
+      ) : null}
+
+      {tab === "socials" ? (
+        <div className="mt-6 space-y-5">
+          {draft.socials.map((item, index) => (
+            <EntryCard
+              key={index}
+              title={item.label || `Social ${index + 1}`}
+              index={index}
+              count={draft.socials.length}
+              onMove={(direction) => moveListItem("socials", index, direction)}
+              onDelete={() => deleteListItem("socials", index)}
+            >
+              <Field
+                label="Label"
+                value={item.label}
+                onChange={(value) => patchItem("socials", index, { label: value })}
+                placeholder="LinkedIn"
+              />
+              <Field
+                label="URL"
+                value={item.href}
+                onChange={(value) => patchItem("socials", index, { href: value })}
+                placeholder="https://…"
+              />
+            </EntryCard>
+          ))}
+          <AddButton
+            label="Add Social Link"
+            onClick={() => addListItem("socials", { label: "", href: "" })}
+          />
+        </div>
+      ) : null}
+
+      {tab === "stats" ? (
+        <div className="mt-6 space-y-5">
+          {draft.stats.map((item, index) => (
+            <EntryCard
+              key={index}
+              title={item.label || `Stat ${index + 1}`}
+              index={index}
+              count={draft.stats.length}
+              onMove={(direction) => moveListItem("stats", index, direction)}
+              onDelete={() => deleteListItem("stats", index)}
+            >
+              <Field
+                label="Label"
+                value={item.label}
+                onChange={(value) => patchItem("stats", index, { label: value })}
+                placeholder="Degree"
+              />
+              <Field
+                label="Value"
+                value={item.value}
+                onChange={(value) => patchItem("stats", index, { value })}
+                placeholder="BSSE"
+              />
+              <Field
+                label="Detail"
+                value={item.detail}
+                onChange={(value) => patchItem("stats", index, { detail: value })}
+                wide
+              />
+            </EntryCard>
+          ))}
+          <AddButton
+            label="Add Stat"
+            onClick={() =>
+              addListItem("stats", { label: "", value: "", detail: "" })
+            }
+          />
+        </div>
+      ) : null}
+
+      {tab === "focusAreas" ? (
+        <div className="mt-6 space-y-5">
+          {draft.focusAreas.map((item, index) => (
+            <EntryCard
+              key={index}
+              title={item.title || `Focus Area ${index + 1}`}
+              index={index}
+              count={draft.focusAreas.length}
+              onMove={(direction) =>
+                moveListItem("focusAreas", index, direction)
+              }
+              onDelete={() => deleteListItem("focusAreas", index)}
+            >
+              <Field
+                label="Title"
+                value={item.title}
+                onChange={(value) =>
+                  patchItem("focusAreas", index, { title: value })
+                }
+                wide
+              />
+              <TextAreaField
+                label="Description"
+                value={item.description}
+                onChange={(value) =>
+                  patchItem("focusAreas", index, { description: value })
+                }
+              />
+              <Field
+                label="Tools (comma-separated)"
+                value={item.toolsText}
+                onChange={(value) =>
+                  patchItem("focusAreas", index, { toolsText: value })
+                }
+                placeholder="Python, Bash, Logs"
+                wide
+              />
+            </EntryCard>
+          ))}
+          <AddButton
+            label="Add Focus Area"
+            onClick={() =>
+              addListItem("focusAreas", {
+                title: "",
+                description: "",
+                toolsText: "",
+              })
+            }
+          />
+        </div>
+      ) : null}
+
+      {tab === "updates" ? (
+        <div className="mt-6 space-y-5">
+          {draft.updates.map((item, index) => (
+            <EntryCard
+              key={index}
+              title={item.title || `Update ${index + 1}`}
+              index={index}
+              count={draft.updates.length}
+              onMove={(direction) => moveListItem("updates", index, direction)}
+              onDelete={() => deleteListItem("updates", index)}
+            >
+              <Field
+                label="Title"
+                value={item.title}
+                onChange={(value) =>
+                  patchItem("updates", index, { title: value })
+                }
+              />
+              <Field
+                label="Status"
+                value={item.status}
+                onChange={(value) =>
+                  patchItem("updates", index, { status: value })
+                }
+                placeholder="In progress"
+              />
+              <TextAreaField
+                label="Description"
+                value={item.description}
+                onChange={(value) =>
+                  patchItem("updates", index, { description: value })
+                }
+              />
+              <TextAreaField
+                label="Points (one per line)"
+                value={item.pointsText}
+                onChange={(value) =>
+                  patchItem("updates", index, { pointsText: value })
+                }
+                placeholder={"First point\nSecond point"}
+              />
+            </EntryCard>
+          ))}
+          <AddButton
+            label="Add Update"
+            onClick={() =>
+              addListItem("updates", {
+                title: "",
+                status: "",
+                description: "",
+                pointsText: "",
+              })
+            }
+          />
+        </div>
+      ) : null}
+
+      {tab === "skills" ? (
+        <div className="glass-panel mt-6 p-5 md:p-6">
+          <div className="grid gap-4 md:grid-cols-2">
+            <TextAreaField
+              label="Skills (one per line)"
+              value={draft.skillsText}
+              onChange={(value) => patchDraft({ skillsText: value })}
+              placeholder={"Digital Forensics\nLog Analysis\nPython"}
+              rows="min-h-64"
+            />
+          </div>
+          <p className="mt-3 text-sm text-zinc-400">
+            The first seven skills also appear in the hero section. The
+            evidence board and terminal in the Skills section are edited in
+            the Skill Categories tab.
+          </p>
+        </div>
+      ) : null}
+
+      {tab === "skillCategories" ? (
+        <div className="mt-6 space-y-5">
+          <p className="text-sm text-zinc-400">
+            These categories are pinned on the evidence board in the Skills
+            section. Selecting one runs its command in the terminal panel
+            and prints the summary and skills as output.
+          </p>
+          {draft.skillCategories.map((item, index) => (
+            <EntryCard
+              key={index}
+              title={item.name || `Category ${index + 1}`}
+              index={index}
+              count={draft.skillCategories.length}
+              onMove={(direction) =>
+                moveListItem("skillCategories", index, direction)
+              }
+              onDelete={() => deleteListItem("skillCategories", index)}
+            >
+              <Field
+                label="Name"
+                value={item.name}
+                onChange={(value) =>
+                  patchItem("skillCategories", index, { name: value })
+                }
+                placeholder="Forensics"
+              />
+              <Field
+                label="Command (terminal flag)"
+                value={item.command}
+                onChange={(value) =>
+                  patchItem("skillCategories", index, { command: value })
+                }
+                placeholder="forensics"
+              />
+              <TextAreaField
+                label="Summary (terminal output)"
+                value={item.summary}
+                onChange={(value) =>
+                  patchItem("skillCategories", index, { summary: value })
+                }
+                rows="min-h-20"
+              />
+              <Field
+                label="Skills (comma-separated)"
+                value={item.skillsText}
+                onChange={(value) =>
+                  patchItem("skillCategories", index, { skillsText: value })
+                }
+                placeholder="Log Analysis, Python, Linux (Kali)"
+                wide
+              />
+            </EntryCard>
+          ))}
+          <AddButton
+            label="Add Skill Category"
+            onClick={() =>
+              addListItem("skillCategories", {
+                name: "",
+                command: "",
+                summary: "",
+                skillsText: "",
+              })
+            }
+          />
+        </div>
+      ) : null}
+
+      {tab === "education" ? (
+        <div className="mt-6 space-y-5">
+          {draft.education.map((item, index) => (
+            <EntryCard
+              key={index}
+              title={item.level || `Education ${index + 1}`}
+              index={index}
+              count={draft.education.length}
+              onMove={(direction) =>
+                moveListItem("education", index, direction)
+              }
+              onDelete={() => deleteListItem("education", index)}
+            >
+              <Field
+                label="Level / Degree"
+                value={item.level}
+                onChange={(value) =>
+                  patchItem("education", index, { level: value })
+                }
+              />
+              <Field
+                label="Institute"
+                value={item.institute}
+                onChange={(value) =>
+                  patchItem("education", index, { institute: value })
+                }
+              />
+              <Field
+                label="Years"
+                value={item.years}
+                onChange={(value) =>
+                  patchItem("education", index, { years: value })
+                }
+                placeholder="2024 - 2028"
+              />
+              <Field
+                label="Grade"
+                value={item.grade}
+                onChange={(value) =>
+                  patchItem("education", index, { grade: value })
+                }
+                placeholder="A"
+              />
+            </EntryCard>
+          ))}
+          <AddButton
+            label="Add Education"
+            onClick={() =>
+              addListItem("education", {
+                level: "",
+                institute: "",
+                years: "",
+                grade: "",
+              })
+            }
+          />
+        </div>
+      ) : null}
+
+      {tab === "projects" ? (
+        <div className="mt-6 space-y-5">
+          {draft.projects.map((item, index) => (
+            <EntryCard
+              key={index}
+              title={item.title || `Project ${index + 1}`}
+              index={index}
+              count={draft.projects.length}
+              onMove={(direction) =>
+                moveListItem("projects", index, direction)
+              }
+              onDelete={() => deleteListItem("projects", index)}
+            >
+              <Field
+                label="Title"
+                value={item.title}
+                onChange={(value) =>
+                  patchItem("projects", index, { title: value })
+                }
+                wide
+              />
+              <TextAreaField
+                label="Description"
+                value={item.description}
+                onChange={(value) =>
+                  patchItem("projects", index, { description: value })
+                }
+                rows="min-h-32"
+              />
+              <Field
+                label="Tech (comma-separated)"
+                value={item.techText}
+                onChange={(value) =>
+                  patchItem("projects", index, { techText: value })
+                }
+                placeholder="Python, FastAPI, Next.js"
+                wide
+              />
+              <Field
+                label="Image (path or URL)"
+                value={item.image}
+                onChange={(value) =>
+                  patchItem("projects", index, { image: value })
+                }
+                placeholder="/projects/project-1.svg"
+                wide
+              />
+              <Field
+                label="Demo URL (optional)"
+                value={item.demoUrl ?? ""}
+                onChange={(value) =>
+                  patchItem("projects", index, { demoUrl: value })
+                }
+                placeholder="https://…"
+              />
+              <Field
+                label="Repo URL (optional)"
+                value={item.repoUrl ?? ""}
+                onChange={(value) =>
+                  patchItem("projects", index, { repoUrl: value })
+                }
+                placeholder="https://github.com/…"
+              />
+            </EntryCard>
+          ))}
+          <AddButton
+            label="Add Project"
+            onClick={() =>
+              addListItem("projects", {
+                title: "",
+                description: "",
+                techText: "",
+                image: "",
+                demoUrl: "",
+                repoUrl: "",
+              })
+            }
+          />
+        </div>
+      ) : null}
 
       {tab === "certifications" ? (
         <div className="mt-6 space-y-5">
-          {certifications.map((cert, index) => (
-            <div key={index} className="glass-panel p-5 md:p-6">
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                <h2 className="text-base font-semibold text-zinc-100">
-                  {cert.title || `Certification ${index + 1}`}
-                </h2>
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    className={smallButtonClass}
-                    disabled={index === 0}
-                    onClick={() => {
-                      setCertifications((items) => moveItem(items, index, -1));
-                      setCertSkillsText((texts) => moveItem(texts, index, -1));
-                    }}
-                  >
-                    ↑ Up
-                  </button>
-                  <button
-                    type="button"
-                    className={smallButtonClass}
-                    disabled={index === certifications.length - 1}
-                    onClick={() => {
-                      setCertifications((items) => moveItem(items, index, 1));
-                      setCertSkillsText((texts) => moveItem(texts, index, 1));
-                    }}
-                  >
-                    ↓ Down
-                  </button>
-                  <button
-                    type="button"
-                    className={`${smallButtonClass} hover:!border-red-400 hover:!text-red-300`}
-                    onClick={() => {
-                      if (
-                        window.confirm(
-                          `Delete "${cert.title || "this certification"}"?`
-                        )
-                      ) {
-                        setCertifications((items) =>
-                          items.filter((_, i) => i !== index)
-                        );
-                        setCertSkillsText((texts) =>
-                          texts.filter((_, i) => i !== index)
-                        );
-                      }
-                    }}
-                  >
-                    Delete
-                  </button>
-                </div>
-              </div>
-              <div className="grid gap-4 md:grid-cols-2">
-                <div>
-                  <label className={labelClass}>Title</label>
-                  <input
-                    className={inputClass}
-                    value={cert.title}
-                    onChange={(event) =>
-                      updateCertification(index, { title: event.target.value })
-                    }
-                  />
-                </div>
-                <div>
-                  <label className={labelClass}>Issuer</label>
-                  <input
-                    className={inputClass}
-                    value={cert.issuer}
-                    onChange={(event) =>
-                      updateCertification(index, { issuer: event.target.value })
-                    }
-                  />
-                </div>
-                <div>
-                  <label className={labelClass}>Date</label>
-                  <input
-                    className={inputClass}
-                    value={cert.date}
-                    onChange={(event) =>
-                      updateCertification(index, { date: event.target.value })
-                    }
-                    placeholder="2026"
-                  />
-                </div>
-                <div>
-                  <label className={labelClass}>Skills (comma-separated)</label>
-                  <input
-                    className={inputClass}
-                    value={certSkillsText[index] ?? ""}
-                    onChange={(event) => {
-                      const value = event.target.value;
-                      setCertSkillsText((texts) =>
-                        texts.map((text, i) => (i === index ? value : text))
-                      );
-                      setSaveState("idle");
-                    }}
-                    placeholder="Evidence Handling, Log Analysis"
-                  />
-                </div>
-                <div className="md:col-span-2">
-                  <label className={labelClass}>Details</label>
-                  <textarea
-                    className={`${inputClass} min-h-24`}
-                    value={cert.details ?? ""}
-                    onChange={(event) =>
-                      updateCertification(index, {
-                        details: event.target.value,
-                      })
-                    }
-                  />
-                </div>
-                <div>
-                  <label className={labelClass}>Certificate URL</label>
-                  <input
-                    className={inputClass}
-                    value={cert.certificateUrl ?? ""}
-                    onChange={(event) =>
-                      updateCertification(index, {
-                        certificateUrl: event.target.value,
-                      })
-                    }
-                    placeholder="https://… or /certificates/file.pdf"
-                  />
-                </div>
-                <div>
-                  <label className={labelClass}>Verification URL</label>
-                  <input
-                    className={inputClass}
-                    value={cert.verificationUrl ?? ""}
-                    onChange={(event) =>
-                      updateCertification(index, {
-                        verificationUrl: event.target.value,
-                      })
-                    }
-                    placeholder="https://…"
-                  />
-                </div>
-              </div>
-            </div>
+          {draft.certifications.map((item, index) => (
+            <EntryCard
+              key={index}
+              title={item.title || `Certification ${index + 1}`}
+              index={index}
+              count={draft.certifications.length}
+              onMove={(direction) =>
+                moveListItem("certifications", index, direction)
+              }
+              onDelete={() => deleteListItem("certifications", index)}
+            >
+              <Field
+                label="Title"
+                value={item.title}
+                onChange={(value) =>
+                  patchItem("certifications", index, { title: value })
+                }
+              />
+              <Field
+                label="Issuer"
+                value={item.issuer}
+                onChange={(value) =>
+                  patchItem("certifications", index, { issuer: value })
+                }
+              />
+              <Field
+                label="Date"
+                value={item.date}
+                onChange={(value) =>
+                  patchItem("certifications", index, { date: value })
+                }
+                placeholder="2026"
+              />
+              <Field
+                label="Skills (comma-separated)"
+                value={item.skillsText}
+                onChange={(value) =>
+                  patchItem("certifications", index, { skillsText: value })
+                }
+                placeholder="Evidence Handling, Log Analysis"
+              />
+              <TextAreaField
+                label="Details"
+                value={item.details ?? ""}
+                onChange={(value) =>
+                  patchItem("certifications", index, { details: value })
+                }
+              />
+              <Field
+                label="Certificate URL"
+                value={item.certificateUrl ?? ""}
+                onChange={(value) =>
+                  patchItem("certifications", index, { certificateUrl: value })
+                }
+                placeholder="https://… or /certificates/file.pdf"
+              />
+              <Field
+                label="Verification URL"
+                value={item.verificationUrl ?? ""}
+                onChange={(value) =>
+                  patchItem("certifications", index, { verificationUrl: value })
+                }
+                placeholder="https://…"
+              />
+            </EntryCard>
           ))}
-          <button
-            type="button"
-            className={smallButtonClass}
-            onClick={() => {
-              setCertifications((items) => [
-                ...items,
-                { title: "", issuer: "", date: "", details: "", skills: [] },
-              ]);
-              setCertSkillsText((texts) => [...texts, ""]);
-            }}
-          >
-            + Add Certification
-          </button>
+          <AddButton
+            label="Add Certification"
+            onClick={() =>
+              addListItem("certifications", {
+                title: "",
+                issuer: "",
+                date: "",
+                details: "",
+                skillsText: "",
+                certificateUrl: "",
+                verificationUrl: "",
+              })
+            }
+          />
         </div>
-      ) : (
+      ) : null}
+
+      {tab === "training" ? (
         <div className="mt-6 space-y-5">
-          {training.length === 0 ? (
+          {draft.training.length === 0 ? (
             <p className="text-sm text-zinc-400">
               No training entries yet. The site shows the temporary
               &ldquo;update in progress&rdquo; note until you add one and save.
             </p>
           ) : null}
-          {training.map((item, index) => (
-            <div key={index} className="glass-panel p-5 md:p-6">
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                <h2 className="text-base font-semibold text-zinc-100">
-                  {item.title || `Entry ${index + 1}`}
-                </h2>
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    className={smallButtonClass}
-                    disabled={index === 0}
-                    onClick={() => {
-                      setTraining((items) => moveItem(items, index, -1));
-                      setTrainingSkillsText((texts) =>
-                        moveItem(texts, index, -1)
-                      );
-                    }}
-                  >
-                    ↑ Up
-                  </button>
-                  <button
-                    type="button"
-                    className={smallButtonClass}
-                    disabled={index === training.length - 1}
-                    onClick={() => {
-                      setTraining((items) => moveItem(items, index, 1));
-                      setTrainingSkillsText((texts) =>
-                        moveItem(texts, index, 1)
-                      );
-                    }}
-                  >
-                    ↓ Down
-                  </button>
-                  <button
-                    type="button"
-                    className={`${smallButtonClass} hover:!border-red-400 hover:!text-red-300`}
-                    onClick={() => {
-                      if (
-                        window.confirm(
-                          `Delete "${item.title || "this entry"}"?`
-                        )
-                      ) {
-                        setTraining((items) =>
-                          items.filter((_, i) => i !== index)
-                        );
-                        setTrainingSkillsText((texts) =>
-                          texts.filter((_, i) => i !== index)
-                        );
-                      }
-                    }}
-                  >
-                    Delete
-                  </button>
-                </div>
+          {draft.training.map((item, index) => (
+            <EntryCard
+              key={index}
+              title={item.title || `Entry ${index + 1}`}
+              index={index}
+              count={draft.training.length}
+              onMove={(direction) =>
+                moveListItem("training", index, direction)
+              }
+              onDelete={() => deleteListItem("training", index)}
+            >
+              <Field
+                label="Title"
+                value={item.title}
+                onChange={(value) =>
+                  patchItem("training", index, { title: value })
+                }
+              />
+              <Field
+                label="Organization"
+                value={item.organization}
+                onChange={(value) =>
+                  patchItem("training", index, { organization: value })
+                }
+              />
+              <div>
+                <label className={labelClass}>Type</label>
+                <select
+                  className={inputClass}
+                  value={item.type}
+                  onChange={(event) =>
+                    patchItem("training", index, {
+                      type: event.target.value as TrainingItem["type"],
+                    })
+                  }
+                >
+                  {TRAINING_TYPES.map((type) => (
+                    <option key={type} value={type}>
+                      {type}
+                    </option>
+                  ))}
+                </select>
               </div>
-              <div className="grid gap-4 md:grid-cols-2">
-                <div>
-                  <label className={labelClass}>Title</label>
-                  <input
-                    className={inputClass}
-                    value={item.title}
-                    onChange={(event) =>
-                      updateTraining(index, { title: event.target.value })
-                    }
-                  />
-                </div>
-                <div>
-                  <label className={labelClass}>Organization</label>
-                  <input
-                    className={inputClass}
-                    value={item.organization}
-                    onChange={(event) =>
-                      updateTraining(index, {
-                        organization: event.target.value,
-                      })
-                    }
-                  />
-                </div>
-                <div>
-                  <label className={labelClass}>Type</label>
-                  <select
-                    className={inputClass}
-                    value={item.type}
-                    onChange={(event) =>
-                      updateTraining(index, {
-                        type: event.target.value as TrainingItem["type"],
-                      })
-                    }
-                  >
-                    {TRAINING_TYPES.map((type) => (
-                      <option key={type} value={type}>
-                        {type}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className={labelClass}>Years</label>
-                  <input
-                    className={inputClass}
-                    value={item.years}
-                    onChange={(event) =>
-                      updateTraining(index, { years: event.target.value })
-                    }
-                    placeholder="2025 – Present"
-                  />
-                </div>
-                <div className="md:col-span-2">
-                  <label className={labelClass}>Description</label>
-                  <textarea
-                    className={`${inputClass} min-h-24`}
-                    value={item.description}
-                    onChange={(event) =>
-                      updateTraining(index, {
-                        description: event.target.value,
-                      })
-                    }
-                  />
-                </div>
-                <div className="md:col-span-2">
-                  <label className={labelClass}>Skills (comma-separated)</label>
-                  <input
-                    className={inputClass}
-                    value={trainingSkillsText[index] ?? ""}
-                    onChange={(event) => {
-                      const value = event.target.value;
-                      setTrainingSkillsText((texts) =>
-                        texts.map((text, i) => (i === index ? value : text))
-                      );
-                      setSaveState("idle");
-                    }}
-                    placeholder="Digital Forensics, DFIR"
-                  />
-                </div>
-              </div>
-            </div>
+              <Field
+                label="Years"
+                value={item.years}
+                onChange={(value) =>
+                  patchItem("training", index, { years: value })
+                }
+                placeholder="2025 – Present"
+              />
+              <TextAreaField
+                label="Description"
+                value={item.description}
+                onChange={(value) =>
+                  patchItem("training", index, { description: value })
+                }
+              />
+              <Field
+                label="Skills (comma-separated)"
+                value={item.skillsText}
+                onChange={(value) =>
+                  patchItem("training", index, { skillsText: value })
+                }
+                placeholder="Digital Forensics, DFIR"
+                wide
+              />
+              <Field
+                label="Credential URL (optional)"
+                value={item.credentialUrl ?? ""}
+                onChange={(value) =>
+                  patchItem("training", index, { credentialUrl: value })
+                }
+                placeholder="https://…"
+                wide
+              />
+            </EntryCard>
           ))}
-          <button
-            type="button"
-            className={smallButtonClass}
-            onClick={() => {
-              setTraining((items) => [
-                ...items,
-                {
-                  title: "",
-                  organization: "",
-                  type: "Internship",
-                  years: "",
-                  description: "",
-                  skills: [],
-                },
-              ]);
-              setTrainingSkillsText((texts) => [...texts, ""]);
-            }}
-          >
-            + Add Entry
-          </button>
+          <AddButton
+            label="Add Entry"
+            onClick={() =>
+              addListItem("training", {
+                title: "",
+                organization: "",
+                type: "Internship",
+                years: "",
+                description: "",
+                skillsText: "",
+                credentialUrl: "",
+              })
+            }
+          />
         </div>
-      )}
+      ) : null}
 
       <div className="sticky bottom-4 mt-8 flex flex-wrap items-center gap-4 rounded-2xl border border-white/10 bg-surface-900/90 p-4 backdrop-blur-xl">
         <button
@@ -593,7 +1212,7 @@ export default function AdminPage() {
           </p>
         ) : (
           <p className="text-sm text-zinc-400">
-            Saving updates both certifications and training.
+            Saving publishes every tab at once.
           </p>
         )}
       </div>
