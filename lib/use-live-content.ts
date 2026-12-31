@@ -54,6 +54,12 @@ function mergeLive(data: Partial<PortfolioData>): LiveContent {
   ) {
     merged.skillCategories = data.skillCategories;
   }
+  // Same guard for blog posts: an empty stored list keeps the static
+  // example draft (unpublished) instead of an empty section state
+  // with nothing for the owner to edit from.
+  if (Array.isArray(data.blogPosts) && data.blogPosts.length > 0) {
+    merged.blogPosts = data.blogPosts;
+  }
   // Booleans are taken as-is: a stored false must win over the static
   // true default (unlike empty strings, false is a real setting).
   if (typeof data.showInProgressWatermark === "boolean") {
@@ -65,6 +71,9 @@ function mergeLive(data: Partial<PortfolioData>): LiveContent {
 // Shared across sections so /api/content is fetched once per page load.
 let cached: LiveContent | null = null;
 let inflight: Promise<LiveContent> | null = null;
+// True once a fetch attempt has finished (success or failure), so
+// pages can tell "still loading" apart from "genuinely not found".
+let attempted = false;
 
 function fetchLiveContent(): Promise<LiveContent> {
   if (cached) return Promise.resolve(cached);
@@ -78,6 +87,7 @@ function fetchLiveContent(): Promise<LiveContent> {
       })
       .catch(() => fallback)
       .finally(() => {
+        attempted = true;
         inflight = null;
       });
   }
@@ -85,17 +95,34 @@ function fetchLiveContent(): Promise<LiveContent> {
 }
 
 export function useLiveContent(): LiveContent {
+  return useLiveContentWithStatus().content;
+}
+
+/**
+ * Like useLiveContent, but also reports whether the live fetch has
+ * finished. Until then `content` is the static fallback, so blog
+ * pages use this to avoid flashing "not found" / "coming soon"
+ * before database posts arrive.
+ */
+export function useLiveContentWithStatus(): {
+  content: LiveContent;
+  loaded: boolean;
+} {
   const [content, setContent] = useState<LiveContent>(cached ?? fallback);
+  const [loaded, setLoaded] = useState(attempted);
 
   useEffect(() => {
     let cancelled = false;
     fetchLiveContent().then((live) => {
-      if (!cancelled) setContent(live);
+      if (!cancelled) {
+        setContent(live);
+        setLoaded(true);
+      }
     });
     return () => {
       cancelled = true;
     };
   }, []);
 
-  return content;
+  return { content, loaded };
 }
