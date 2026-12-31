@@ -7,6 +7,12 @@ const nextConfig = {
         hostname: "raw.githubusercontent.com",
         pathname: "/Ehram28/**",
       },
+      {
+        // Admin-uploaded media in Supabase Storage (public bucket).
+        protocol: "https",
+        hostname: "*.supabase.co",
+        pathname: "/storage/v1/object/public/**",
+      },
     ],
   },
 };
