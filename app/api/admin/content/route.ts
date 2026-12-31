@@ -181,11 +181,12 @@ export async function PUT(request: NextRequest) {
   try {
     const existing = (await getStoredContent()) ?? {};
     await saveStoredContent({ ...existing, certifications, training });
-  } catch {
-    return NextResponse.json(
-      { ok: false, error: "Could not save content. Please try again." },
-      { status: 500 }
-    );
+  } catch (error) {
+    // Authenticated admin only: surface the storage error so setup
+    // problems (table, key, URL) can be diagnosed from the panel.
+    const message =
+      error instanceof Error ? error.message : "Could not save content.";
+    return NextResponse.json({ ok: false, error: message }, { status: 500 });
   }
 
   return NextResponse.json({ ok: true });
