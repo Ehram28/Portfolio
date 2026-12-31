@@ -54,6 +54,13 @@ export type UpdateItem = {
   points: string[];
 };
 
+export type SkillCategoryItem = {
+  name: string;
+  command: string;
+  summary: string;
+  skills: string[];
+};
+
 export type PortfolioData = {
   fullName: string;
   role: string;
@@ -68,6 +75,7 @@ export type PortfolioData = {
   focusAreas: FocusAreaItem[];
   updates: UpdateItem[];
   skills: string[];
+  skillCategories: SkillCategoryItem[];
   education: EducationItem[];
   projects: ProjectItem[];
   training:TrainingItem[];
@@ -170,6 +178,72 @@ export const portfolioData: PortfolioData = {
     "Linux (Kali)",
     "Penetration Testing",
     "Leadership"
+  ],
+  skillCategories: [
+    {
+      name: "Forensics",
+      command: "forensics",
+      summary:
+        "Collecting, preserving, and analyzing digital evidence — artifacts, logs, and timelines handled with chain-of-custody discipline.",
+      skills: [
+        "Digital Forensics",
+        "Evidence Handling",
+        "Chain of Custody",
+        "Artifact Analysis",
+        "Log Analysis",
+        "Live Triage",
+        "Windows/Linux Artifacts"
+      ]
+    },
+    {
+      name: "Security",
+      command: "security",
+      summary:
+        "Security-first thinking across investigations and the software I build — from threat hunting to authentication boundaries.",
+      skills: [
+        "Incident Response",
+        "Threat Hunting",
+        "Network Security",
+        "Penetration Testing",
+        "RBAC",
+        "API Validation",
+        "Input Validation",
+        "Authentication"
+      ]
+    },
+    {
+      name: "Development",
+      command: "development",
+      summary:
+        "Building investigation dashboards and secure web applications with modern JavaScript, Python, and C#.",
+      skills: [
+        "JavaScript",
+        "TypeScript",
+        "React",
+        "Next.js",
+        "Node.js",
+        "Python",
+        "C#",
+        "HTML",
+        "CSS",
+        "Tailwind CSS"
+      ]
+    },
+    {
+      name: "Tools",
+      command: "tools",
+      summary:
+        "The everyday toolkit behind the lab work and the projects — Linux triage, APIs, and databases.",
+      skills: [
+        "Linux (Kali)",
+        "Bash",
+        "FastAPI",
+        "Express",
+        "PostgreSQL",
+        "SQLite",
+        "MongoDB"
+      ]
+    }
   ],
   education: [
     // {
