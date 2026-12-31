@@ -53,6 +53,11 @@ function mergeLive(data: Partial<PortfolioData>): LiveContent {
   ) {
     merged.skillCategories = data.skillCategories;
   }
+  // Booleans are taken as-is: a stored false must win over the static
+  // true default (unlike empty strings, false is a real setting).
+  if (typeof data.showInProgressWatermark === "boolean") {
+    merged.showInProgressWatermark = data.showInProgressWatermark;
+  }
   return merged;
 }
 
