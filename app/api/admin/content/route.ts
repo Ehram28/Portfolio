@@ -6,6 +6,7 @@ import {
 import { getMergedContent, saveStoredContent } from "@/lib/content-store";
 import {
   portfolioData,
+  type BlogPostItem,
   type CertificationItem,
   type EducationItem,
   type FocusAreaItem,
@@ -256,6 +257,38 @@ function parseTraining(value: unknown) {
   });
 }
 
+function parseBlogPosts(value: unknown) {
+  return parseList<BlogPostItem>("Blog Posts", value, (entry) => {
+    const title = requiredString(entry, "title");
+    if (title === null) return "title";
+    const slug = requiredString(entry, "slug");
+    if (slug === null) return "slug";
+    const date = requiredString(entry, "date");
+    if (date === null) return "date";
+    const excerpt = requiredString(entry, "excerpt");
+    if (excerpt === null) return "excerpt";
+    const content = requiredString(entry, "content");
+    if (content === null) return "content";
+    const tags = stringArray(entry, "tags");
+    if (tags === null) return "tags";
+    const coverImage = optionalString(entry, "coverImage");
+    if (coverImage === null) return "coverImage";
+    // Missing published means draft; anything non-boolean is invalid.
+    const published = entry.published === undefined ? false : entry.published;
+    if (typeof published !== "boolean") return "published";
+    return {
+      title,
+      slug,
+      date,
+      excerpt,
+      content,
+      tags: tags ?? [],
+      ...(coverImage !== undefined ? { coverImage } : {}),
+      published,
+    };
+  });
+}
+
 const PROFILE_FIELDS = [
   "fullName",
   "role",
@@ -330,6 +363,14 @@ export async function PUT(request: NextRequest) {
   const certifications = parseCertifications(body.certifications);
   if (typeof certifications === "string") return badRequest(certifications);
 
+  // Older payloads predate the blog; fall back to the static example
+  // draft rather than rejecting the save.
+  const blogPosts =
+    body.blogPosts === undefined
+      ? portfolioData.blogPosts
+      : parseBlogPosts(body.blogPosts);
+  if (typeof blogPosts === "string") return badRequest(blogPosts);
+
   // Older payloads predate the watermark toggle; fall back to the
   // static default rather than rejecting the save.
   const showInProgressWatermark =
@@ -360,6 +401,7 @@ export async function PUT(request: NextRequest) {
     projects,
     training,
     certifications,
+    blogPosts,
     // Code-only flag; never editable from the panel.
     hasMacbookModel: portfolioData.hasMacbookModel,
     showInProgressWatermark,
