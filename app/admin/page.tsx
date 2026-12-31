@@ -62,6 +62,7 @@ type Draft = {
   phone: string;
   whatsapp: string;
   profilePhoto: string;
+  showInProgressWatermark: boolean;
   socials: SocialDraft[];
   stats: StatItem[];
   focusAreas: FocusAreaDraft[];
@@ -106,6 +107,9 @@ function toDraft(data: PortfolioData): Draft {
     phone: data.phone,
     whatsapp: data.whatsapp,
     profilePhoto: data.profilePhoto,
+    // Content saved before this toggle existed has no value; the
+    // watermark was always on then, so default to on.
+    showInProgressWatermark: data.showInProgressWatermark !== false,
     socials: data.socials.map((item) => ({ ...item })),
     stats: data.stats.map((item) => ({ ...item })),
     focusAreas: data.focusAreas.map(({ tools, ...rest }) => ({
@@ -147,6 +151,7 @@ function fromDraft(draft: Draft): Omit<PortfolioData, "hasMacbookModel"> {
     phone: draft.phone,
     whatsapp: draft.whatsapp,
     profilePhoto: draft.profilePhoto,
+    showInProgressWatermark: draft.showInProgressWatermark,
     socials: draft.socials,
     stats: draft.stats,
     focusAreas: draft.focusAreas.map(({ toolsText, ...rest }) => ({
@@ -507,12 +512,15 @@ export default function AdminPage() {
   }
 
   // --- Draft mutation helpers ---
+  type ListKey = {
+    [K in keyof Draft]: Draft[K] extends unknown[] ? K : never;
+  }[keyof Draft];
   function patchDraft(patch: Partial<Draft>) {
     setDraft((current) => (current ? { ...current, ...patch } : current));
     setSaveState("idle");
   }
 
-  function patchItem<K extends keyof Draft>(
+  function patchItem<K extends ListKey>(
     key: K,
     index: number,
     patch: Partial<Draft[K][number]>
@@ -530,7 +538,7 @@ export default function AdminPage() {
     setSaveState("idle");
   }
 
-  function moveListItem<K extends keyof Draft>(
+  function moveListItem<K extends ListKey>(
     key: K,
     index: number,
     direction: -1 | 1
@@ -546,7 +554,7 @@ export default function AdminPage() {
     setSaveState("idle");
   }
 
-  function deleteListItem<K extends keyof Draft>(key: K, index: number) {
+  function deleteListItem<K extends ListKey>(key: K, index: number) {
     setDraft((current) =>
       current
         ? {
@@ -558,7 +566,7 @@ export default function AdminPage() {
     setSaveState("idle");
   }
 
-  function addListItem<K extends keyof Draft>(key: K, item: Draft[K][number]) {
+  function addListItem<K extends ListKey>(key: K, item: Draft[K][number]) {
     setDraft((current) =>
       current
         ? { ...current, [key]: [...(current[key] as unknown[]), item] }
@@ -666,6 +674,42 @@ export default function AdminPage() {
 
       {tab === "profile" ? (
         <div className="glass-panel mt-6 p-5 md:p-6">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 bg-surface-900/60 px-4 py-3">
+            <div>
+              <p className="text-sm font-semibold text-zinc-100">
+                IN PROGRESS watermark
+              </p>
+              <p className="mt-1 max-w-xl text-xs leading-relaxed text-zinc-400">
+                When on, the diagonal IN PROGRESS watermark shows across
+                the site. Turn off for the normal site.
+              </p>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={draft.showInProgressWatermark}
+              aria-label="IN PROGRESS watermark"
+              onClick={() =>
+                patchDraft({
+                  showInProgressWatermark: !draft.showInProgressWatermark,
+                })
+              }
+              className={`relative h-7 w-12 shrink-0 rounded-full border transition ${
+                draft.showInProgressWatermark
+                  ? "border-accent-400/60 bg-accent-500/30"
+                  : "border-white/15 bg-surface-900"
+              }`}
+            >
+              <span
+                aria-hidden="true"
+                className={`absolute top-1/2 h-5 w-5 -translate-y-1/2 rounded-full transition-all ${
+                  draft.showInProgressWatermark
+                    ? "left-[26px] bg-accent-300"
+                    : "left-[3px] bg-zinc-500"
+                }`}
+              />
+            </button>
+          </div>
           <div className="grid gap-4 md:grid-cols-2">
             <Field
               label="Full Name"
