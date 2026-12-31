@@ -2,9 +2,10 @@
 
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { portfolioData } from "@/lib/portfolio-data";
+import { useLiveContent } from "@/lib/use-live-content";
 
 export function AboutSection() {
+  const portfolioData = useLiveContent();
   return (
     <section id="about" className="section-divider section-shell">
       <p className="section-kicker">About Me</p>
