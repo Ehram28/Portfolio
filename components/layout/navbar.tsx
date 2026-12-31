@@ -17,6 +17,7 @@ const navLinks: NavLink[] = [
   { label: "Updates", href: "/#updates" },
   { label: "Skills", href: "/#skills" },
   { label: "Projects", href: "/#projects" },
+  { label: "Blog", href: "/#blog" },
   {
     label: "Training",
     href: "/#training",
@@ -120,7 +121,7 @@ export function Navbar() {
       <div
         className={cn(
           "overflow-hidden border-t border-white/10 transition-[max-height] duration-300 xl:hidden",
-          open ? "max-h-[32rem]" : "max-h-0"
+          open ? "max-h-[40rem]" : "max-h-0"
         )}
       >
         <nav className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-4">
