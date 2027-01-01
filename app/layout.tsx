@@ -26,24 +26,50 @@ const monoFont = JetBrains_Mono({
   display: "swap"
 });
 
+const SITE_TITLE = "Rizwan Ahmed | DFIR & Secure Engineering Portfolio";
+const SITE_DESCRIPTION =
+  "Portfolio of Rizwan Ahmed, a digital forensics and cybersecurity focused software engineering student from Mirpur, AJK — DFIR projects, endpoint artifact analysis, evidence management, and secure software engineering.";
+
 export const metadata: Metadata = {
-  title: "Rizwan Ahmed | DFIR & Secure Engineering Portfolio",
-  description:
-    "Portfolio of Rizwan Ahmed, a digital forensics and security-focused software engineering student building investigation dashboards, endpoint triage tools, and secure web systems.",
+  metadataBase: new URL("https://ehram-portfolio.vercel.app"),
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
   keywords: [
     "Rizwan Ahmed",
     "Digital Forensics",
     "DFIR",
-    "Security Engineering",
-    "Software Engineering Portfolio",
-    "Endpoint Triage"
+    "Cybersecurity",
+    "Secure Software Engineering",
+    "Endpoint Forensics"
   ],
   authors: [{ name: "Rizwan Ahmed" }],
+  robots: {
+    index: true,
+    follow: true
+  },
+  // Google Search Console ownership check: paste the code Google gives
+  // (the content value of its google-site-verification meta tag) here.
+  verification: { google: "V2kTEcaPwuali10I7JUirWzVV9CKTkEZkoCrhW6hkaY" },
   openGraph: {
-    title: "Rizwan Ahmed | DFIR & Secure Engineering Portfolio",
-    description:
-      "Digital forensics, endpoint artifact triage, secure engineering, and investigation-focused portfolio projects.",
-    type: "website"
+    type: "website",
+    url: "/",
+    siteName: "Rizwan Ahmed — DFIR Portfolio",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    images: [
+      {
+        url: "/ra/profile_Pic.png",
+        width: 460,
+        height: 460,
+        alt: "Rizwan Ahmed"
+      }
+    ]
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    images: ["/ra/profile_Pic.png"]
   }
 };
 
